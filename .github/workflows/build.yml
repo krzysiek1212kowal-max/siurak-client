@@ -1,0 +1,31 @@
+name: build
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Mod Siurak
+        continue-on-error: true
+        working-directory: mod
+        shell: pwsh
+        run: |
+          ./gradlew.bat build --no-daemon
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force ../bundled
+          Copy-Item build/libs/siurak-mod-0.2.0.jar ../bundled/siurak-mod.jar
+      - run: npm install
+      - run: node --test
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with: { name: siurak-setup, path: dist/*.exe }
+      - name: Opublikuj wydanie
+        run: gh release create "v0.3.$env:GITHUB_RUN_NUMBER" (Get-Item dist/*.exe) --target $env:GITHUB_SHA --title "Siurak Client $env:GITHUB_RUN_NUMBER" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }
