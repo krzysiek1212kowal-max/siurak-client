@@ -1,0 +1,6 @@
+{
+  "Wydajność": ["sodium","lithium","ferrite-core","entityculling","immediatelyfast","moreculling","dynamic-fps","krypton","c2me-fabric","modernfix","badoptimizations","scalablelux","clumps","fastquit","debugify","ebe","language-reload","threadtweak","very-many-players","noisium","sodium-extra","reeses-sodium-options","alternate-current","ksyxis","rrls","exordium","particle-core","bobby","fastload","fast-ip-ping","remove-reloading-screen","smoothboot-fabric","structure-layout-optimizer","packet-fixer","lazydfu","memoryleakfix","modelfix"],
+  "HUD i PvP": ["freelook","better-ping-display-fabric","appleskin","betterf3","zoomify","shulkerboxtooltip","chat-heads","3dskinlayers","not-enough-animations","status-effect-bars"],
+  "Wygląd": ["iris","lambdynamiclights","continuity","entitytexturefeatures","entity-model-features","cit-resewn"],
+  "Biblioteki i menu": ["fabric-api","modmenu","cloth-config","yacl"]
+}

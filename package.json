@@ -1,0 +1,22 @@
+{
+  "name": "siurak-client",
+  "productName": "Siurak Client",
+  "version": "0.1.0",
+  "description": "Launcher Minecraft Java (Fabric)",
+  "author": "siurak",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "pl.siurak.client",
+    "files": ["src/**/*", "config.json", "mods.json", "mods-legacy.json", "bundled/**/*"],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

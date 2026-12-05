@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Siurak Client</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><b>SIURAK</b>CLIENT</header>
+<nav>
+  <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Graj</button>
+  <button data-tab="mods"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mody</button>
+  <button data-tab="import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Import</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ustawienia</button>
+  <div id="account">
+    <canvas id="face" width="8" height="8"></canvas>
+    <div><p id="who">Niezalogowany</p><small>Konto Java</small></div>
+    <button class="btn" id="login">Zaloguj się</button>
+  </div>
+</nav>
+<main>
+  <section id="home" class="on">
+    <div class="left">
+      <div class="hero cut">
+        <p class="tag">SIURAK CLIENT</p>
+        <h1>SIU<span>RAK</span></h1>
+        <div class="chips" id="info"></div>
+        <div class="launch">
+          <select id="version" aria-label="Wersja gry"></select>
+          <button class="btn cut" id="play" disabled>GRAJ</button>
+        </div>
+        <div id="bar"></div>
+        <div id="status" role="status">Zaloguj się, żeby zagrać.</div>
+      </div>
+      <div class="stats">
+        <button class="stat" data-go="mods"><small>Wybrane mody</small><b id="sMods">0</b></button>
+        <button class="stat" data-go="settings"><small>Pamięć RAM</small><b id="sRam">-</b></button>
+        <div class="stat"><small>Wersje gry</small><b id="sVer">-</b></div>
+      </div>
+      <div class="panel">
+        <h3>Szybki wybór wersji</h3>
+        <div id="quick"></div>
+      </div>
+      <div class="panel">
+        <h3>Sterowanie w grze (mod dla 26.3)</h3>
+        <div class="keys">
+          <p><kbd>ESC</kbd>Menu Siurak</p><p><kbd>P.SHIFT</kbd>Opcje clienta</p>
+          <p><kbd>C</kbd>Zoom</p><p><kbd>L.ALT</kbd>Freelook</p>
+        </div>
+      </div>
+    </div>
+    <div class="right panel">
+      <h3>Twoja postać</h3>
+      <p id="nametag">Niezalogowany</p>
+      <div id="stage" aria-label="Podgląd skina 3D. Przeciągnij, aby obrócić."></div>
+      <div class="skinbar">
+        <button class="ghost" id="pick">Wybierz skin</button>
+        <label><input type="checkbox" class="switch" id="slim">Wąskie ręce</label>
+        <button class="btn" id="apply" hidden>Ustaw na koncie</button>
+        <button class="ghost" id="cancel" hidden>Cofnij</button>
+        <input type="file" id="file" accept="image/png" hidden>
+      </div>
+      <p id="skinHint">Przeciągnij PNG na okno albo wklej (Ctrl+V).</p>
+    </div>
+  </section>
+  <section id="mods">
+    <h2>Mody</h2>
+    <p class="sub" id="count"></p>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Szukaj moda…" aria-label="Szukaj moda">
+      <button class="ghost" id="allOn">Włącz wszystkie</button>
+      <button class="ghost" id="allOff">Wyłącz wszystkie</button>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section id="import">
+    <h2>Import z innych clientów</h2>
+    <p class="sub" id="impTarget"></p>
+    <div class="tools">
+      <button class="ghost" id="rescan">Szukaj ponownie</button>
+      <button class="ghost" id="browse">Wskaż folder…</button>
+    </div>
+    <h3>1. Skąd</h3>
+    <div class="grid" id="sources"></div>
+    <h3>2. Co</h3>
+    <div class="grid" id="what">
+      <label class="mod"><span>Mody</span><input type="checkbox" class="switch" value="mods" checked></label>
+      <label class="mod"><span>Paczki tekstur</span><input type="checkbox" class="switch" value="resourcepacks" checked></label>
+      <label class="mod"><span>Shadery</span><input type="checkbox" class="switch" value="shaderpacks" checked></label>
+      <label class="mod"><span>Konfiguracje modów</span><input type="checkbox" class="switch" value="config"></label>
+      <label class="mod"><span>Ustawienia i klawisze</span><input type="checkbox" class="switch" value="options"></label>
+      <label class="mod"><span>Lista serwerów</span><input type="checkbox" class="switch" value="servers"></label>
+      <label class="mod"><span>Zrzuty ekranu</span><input type="checkbox" class="switch" value="screenshots"></label>
+    </div>
+    <div class="tools"><button class="btn cut" id="doImport" disabled>Importuj</button></div>
+    <p id="impStatus" role="status"></p>
+  </section>
+  <section id="settings">
+    <h2>Ustawienia</h2>
+    <div class="card">
+      <p class="sub">Pamięć RAM dla gry</p>
+      <p id="ramText"></p>
+      <input type="range" id="ram" min="2048" max="8192" step="512" aria-label="Pamięć RAM">
+    </div>
+    <div class="card">
+      <p class="sub">Foldery gry</p>
+      <p>Każda wersja ma osobny folder:<br><code>%APPDATA%\.siurak\instances\&lt;wersja&gt;</code></p>
+    </div>
+  </section>
+</main>
+<script src="skin.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>

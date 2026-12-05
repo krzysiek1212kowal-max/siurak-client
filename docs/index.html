@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siurak Client</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;padding:16px;background:radial-gradient(circle at top,#2a0609,#0b0b0d 60%);color:#f2f2f3;font-family:"Segoe UI",sans-serif}
+h1{font-size:clamp(48px,14vw,96px);font-style:italic;margin:0}h1 span{color:#e0182d}
+a{display:inline-block;background:#e0182d;color:#fff;padding:14px 36px;border-radius:6px;text-decoration:none;font-weight:700}
+small{color:#8d8d96;display:block;margin-top:24px}
+</style></head>
+<body><main>
+<h1>SIU<span>RAK</span></h1>
+<p>Launcher Minecraft Java z modami Fabric dla Windows 11.</p>
+<p><a id="dl" href="#">Pobierz dla Windows</a></p>
+<small>Wymaga konta z Minecraft Java Edition. Nieoficjalny projekt, niezwiązany z Mojang ani Microsoft.</small>
+</main>
+<script>
+// Na GitHub Pages (login.github.io/repo) link do wydania wynika z adresu strony.
+const owner = location.hostname.split('.')[0], repo = location.pathname.split('/')[1];
+if (location.hostname.endsWith('.github.io') && repo)
+  document.getElementById('dl').href = `https://github.com/${owner}/${repo}/releases/latest`;
+</script>
+</body></html>
