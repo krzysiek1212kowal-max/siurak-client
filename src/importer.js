@@ -58,27 +58,58 @@ function fitsVersion(predicate, version) {
 }
 
 const dirs = async p => (await fsp.readdir(p, { withFileTypes: true }).catch(() => [])).filter(d => d.isDirectory()).map(d => d.name);
+const looksLikeGame = dir => ['mods', 'resourcepacks', 'shaderpacks', 'options.txt', 'saves'].some(x => fs.existsSync(path.join(dir, x)));
 
-// Typowe lokalizacje na Windows. Inne foldery mozna wskazac recznie.
-async function findSources({ appData, home }) {
-  const found = [];
-  const add = (label, dir) => {
-    if (['mods', 'resourcepacks', 'shaderpacks', 'options.txt'].some(x => fs.existsSync(path.join(dir, x))))
-      found.push({ label, dir });
-  };
-  add('Minecraft (.minecraft)', path.join(appData, '.minecraft'));
-  add('Feather', path.join(appData, '.feather'));
-  add('Badlion', path.join(appData, '.minecraft', 'BLClient'));
-  const many = async (label, base, sub = ['']) => {
-    for (const name of await dirs(base)) for (const s of sub) add(`${label}: ${name}`, path.join(base, name, s));
-  };
-  await many('Prism', path.join(appData, 'PrismLauncher', 'instances'), ['.minecraft', 'minecraft']);
-  await many('MultiMC', path.join(appData, 'MultiMC', 'instances'), ['.minecraft']);
-  await many('Modrinth', path.join(appData, 'ModrinthApp', 'profiles'));
-  await many('CurseForge', path.join(home, 'curseforge', 'minecraft', 'Instances'));
-  await many('Lunar', path.join(home, '.lunarclient', 'profiles'));
-  await many('Lunar', path.join(home, '.lunarclient', 'offline'));
-  return found;
+// Foldery, w ktorych popularne launchery trzymaja instancje (Windows).
+function roots({ appData, home, local }) {
+  const docs = [path.join(home, 'Documents'), path.join(home, 'OneDrive', 'Documents'), path.join(home, 'OneDrive', 'Dokumenty'), path.join(home, 'Dokumenty')];
+  return [
+    ['Minecraft', [path.join(appData, '.minecraft')], 0],
+    ['Feather', [path.join(appData, '.feather'), path.join(appData, 'feather'), path.join(local, 'feather-client'), path.join(appData, '.feather', 'instances')], 2],
+    ['Badlion', [path.join(appData, '.minecraft', 'BLClient'), path.join(appData, 'Badlion Client'), path.join(local, 'Badlion Client')], 2],
+    ['Lunar', [path.join(home, '.lunarclient', 'profiles'), path.join(home, '.lunarclient', 'offline'), path.join(home, '.lunarclient', 'settings', 'game')], 3],
+    ['LabyMod', [path.join(appData, '.minecraft', 'labymod-neo'), path.join(appData, '.minecraft', 'LabyMod')], 2],
+    ['Prism', [path.join(appData, 'PrismLauncher', 'instances'), path.join(local, 'Programs', 'PrismLauncher', 'instances')], 2],
+    ['PolyMC', [path.join(appData, 'PolyMC', 'instances')], 2],
+    ['MultiMC', [path.join(appData, 'MultiMC', 'instances'), path.join(home, 'MultiMC', 'instances')], 2],
+    ['Modrinth', [path.join(appData, 'ModrinthApp', 'profiles'), path.join(appData, 'com.modrinth.theseus', 'profiles')], 1],
+    ['CurseForge', [...docs.map(d => path.join(d, 'curseforge', 'minecraft', 'Instances')), path.join(home, 'curseforge', 'minecraft', 'Instances')], 1],
+    ['ATLauncher', [path.join(appData, 'ATLauncher', 'instances'), path.join(home, 'ATLauncher', 'instances')], 1],
+    ['GDLauncher', [path.join(appData, 'gdlauncher_next', 'instances'), path.join(appData, 'GDLauncher', 'instances'), path.join(appData, 'gdlauncher_carbon', 'data', 'instances')], 1],
+    ['TLauncher', [path.join(appData, '.tlauncher'), path.join(appData, '.minecraft')], 0],
+    ['SKLauncher', [path.join(appData, '.minecraft')], 0],
+    ['Technic', [path.join(appData, '.technic', 'modpacks')], 1],
+    ['Inne', [path.join(home, 'Desktop'), path.join(home, 'Downloads'), path.join(home, 'Documents')], 2],
+  ];
+}
+
+// Szuka folderow gry do podanej glebokosci (takze w podfolderach .minecraft / minecraft).
+async function scan(base, depth, found, seen) {
+  const candidates = [base, path.join(base, '.minecraft'), path.join(base, 'minecraft')];
+  for (const dir of candidates) {
+    const key = path.resolve(dir).toLowerCase();
+    if (!seen.has(key) && looksLikeGame(dir)) { seen.add(key); found.push(dir); }
+  }
+  if (depth <= 0) return;
+  for (const name of (await dirs(base)).slice(0, 200)) {
+    if (/^(node_modules|windows|program files|appdata)$/i.test(name)) continue;
+    await scan(path.join(base, name), depth - 1, found, seen);
+  }
+}
+
+async function findSources({ appData, home, local = path.join(home, 'AppData', 'Local') }) {
+  const result = [], seen = new Set();
+  for (const [label, bases, depth] of roots({ appData, home, local })) {
+    for (const base of bases) {
+      const found = [];
+      await scan(base, depth, found, seen);
+      for (const dir of found) {
+        const rel = path.relative(base, dir).split(path.sep).filter(x => x && !/^\.?minecraft$/i.test(x)).join(' / ');
+        result.push({ label: rel && depth ? `${label}: ${rel}` : label, dir });
+      }
+    }
+  }
+  return result;
 }
 
 const list = async p => (await fsp.readdir(p, { withFileTypes: true }).catch(() => []));

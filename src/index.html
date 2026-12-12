@@ -3,57 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
-<title>Siurak Client</title>
+<title>Stack Client</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><b>SIURAK</b>CLIENT</header>
-<nav>
-  <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Graj</button>
-  <button data-tab="mods"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mody</button>
-  <button data-tab="import"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Import</button>
-  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ustawienia</button>
-  <div id="account">
-    <canvas id="face" width="8" height="8"></canvas>
-    <div><p id="who">Niezalogowany</p><small>Konto Java</small></div>
-    <button class="btn" id="login">Zaloguj się</button>
-    <input id="nick" maxlength="16" placeholder="Nick (offline)" aria-label="Nick offline" autocomplete="off">
-    <button class="ghost" id="offline">Graj bez logowania</button>
-  </div>
-</nav>
+<header>
+  <div class="logo"><i></i><b>STACK</b>CLIENT</div>
+  <nav>
+    <button class="on" data-tab="home">Graj</button>
+    <button data-tab="mods">Mody</button>
+    <button data-tab="import">Import</button>
+    <button data-tab="settings">Ustawienia</button>
+  </nav>
+</header>
 <main>
   <section id="home" class="on">
-    <div class="left">
-      <div class="hero cut">
-        <p class="tag">SIURAK CLIENT</p>
-        <h1>SIU<span>RAK</span></h1>
-        <div class="chips" id="info"></div>
-        <div class="launch">
-          <select id="version" aria-label="Wersja gry"></select>
-          <button class="btn cut" id="play" disabled>GRAJ</button>
-        </div>
-        <div id="bar"></div>
-        <div id="status" role="status">Zaloguj się, żeby zagrać.</div>
+    <div class="bgword" aria-hidden="true">STACK</div>
+    <aside class="side">
+      <div class="panel cut" id="account">
+        <canvas id="face" width="8" height="8"></canvas>
+        <p id="who">Niezalogowany</p>
+        <button class="btn cut" id="login">Zaloguj się</button>
+        <input id="nick" maxlength="16" placeholder="Nick (offline)" aria-label="Nick offline" autocomplete="off">
+        <button class="ghost" id="offline">Graj bez logowania</button>
       </div>
       <div class="stats">
-        <button class="stat" data-go="mods"><small>Wybrane mody</small><b id="sMods">0</b></button>
-        <button class="stat" data-go="settings"><small>Pamięć RAM</small><b id="sRam">-</b></button>
-        <div class="stat"><small>Wersje gry</small><b id="sVer">-</b></div>
+        <button class="stat" data-go="mods"><small>Mody</small><b id="sMods">0</b></button>
+        <button class="stat" data-go="settings"><small>RAM</small><b id="sRam">-</b></button>
+        <div class="stat"><small>Wersje</small><b id="sVer">-</b></div>
       </div>
-      <div class="panel">
-        <h3>Szybki wybór wersji</h3>
-        <div id="quick"></div>
-      </div>
-      <div class="panel">
-        <h3>Sterowanie w grze (mod dla 26.3)</h3>
-        <div class="keys">
-          <p><kbd>ESC</kbd>Menu Siurak</p><p><kbd>P.SHIFT</kbd>Opcje clienta</p>
-          <p><kbd>C</kbd>Zoom</p><p><kbd>L.ALT</kbd>Freelook</p>
-        </div>
-      </div>
-    </div>
-    <div class="right panel">
-      <h3>Twoja postać</h3>
+    </aside>
+    <div class="center">
       <p id="nametag">Niezalogowany</p>
       <div id="stage" aria-label="Podgląd skina 3D. Przeciągnij, aby obrócić."></div>
       <div class="skinbar">
@@ -63,8 +43,17 @@
         <button class="ghost" id="cancel" hidden>Cofnij</button>
         <input type="file" id="file" accept="image/png" hidden>
       </div>
-      <p id="skinHint">Przeciągnij PNG na okno albo wklej (Ctrl+V).</p>
+      <p id="skinHint"></p>
     </div>
+    <aside class="side launchbox">
+      <h1>STACK<span>CLIENT</span></h1>
+      <div class="chips" id="info"></div>
+      <div id="quick"></div>
+      <select id="version" aria-label="Wersja gry"></select>
+      <button class="btn" id="play" disabled>GRAJ</button>
+      <div id="bar"></div>
+      <div id="status" role="status"></div>
+    </aside>
   </section>
   <section id="mods">
     <h2>Mody</h2>
@@ -77,7 +66,7 @@
     <div id="list"></div>
   </section>
   <section id="import">
-    <h2>Import z innych clientów</h2>
+    <h2>Import</h2>
     <p class="sub" id="impTarget"></p>
     <div class="tools">
       <button class="ghost" id="rescan">Szukaj ponownie</button>
@@ -108,8 +97,8 @@
       <button class="ghost" id="ramAuto">Ustaw zalecane</button>
     </div>
     <div class="card">
-      <p class="sub">Foldery gry</p>
-      <p>Każda wersja ma osobny folder:<br><code>%APPDATA%\.siurak\instances\&lt;wersja&gt;</code></p>
+      <p class="sub">Motyw kolorystyczny</p>
+      <div id="themes"></div>
     </div>
   </section>
 </main>

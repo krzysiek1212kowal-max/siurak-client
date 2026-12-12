@@ -58,7 +58,7 @@ let sources = [];
 const publicSources = () => sources.map((s, id) => ({ id, label: s.label, dir: s.dir }));
 handle('sources', async () => {
   const manual = sources.filter(s => s.manual);
-  sources = [...await importer.findSources({ appData: app.getPath('appData'), home: app.getPath('home') }), ...manual];
+  sources = [...await importer.findSources({ appData: app.getPath('appData'), home: app.getPath('home'), local: process.env.LOCALAPPDATA }), ...manual];
   return publicSources();
 });
 handle('browse', async () => {
@@ -73,11 +73,11 @@ handle('import', async ({ id, version, what }) => {
   if (busy) throw new Error('Poczekaj na koniec instalacji.');
   busy = true;
   try {
-    const target = path.join(app.getPath('appData'), '.siurak', 'instances', version);
+    const target = path.join(app.getPath('appData'), '.stackclient', 'instances', version);
     return await importer.importFrom(source.dir, target, version, [].concat(what));
   } finally { busy = false; }
 });
-handle('play', async ({ slugs, memoryMb, version }) => {
+handle('play', async ({ slugs, memoryMb, version, theme }) => {
   if (!session) throw new Error('Najpierw się zaloguj.');
   if (!supported(version)) throw new Error('Nieobsługiwana wersja.');
   if (busy) throw new Error('Instalacja już trwa.');
@@ -85,11 +85,12 @@ handle('play', async ({ slugs, memoryMb, version }) => {
   try {
     const known = new Set(Object.values(isLegacy(version) ? legacyGroups : modGroups).flat());
     return await launch({
-      root: path.join(app.getPath('appData'), '.siurak'),
+      root: path.join(app.getPath('appData'), '.stackclient'),
       version,
       memoryMb: Math.min(ramPlan(Math.floor(require('os').totalmem() / 1048576)).maxMb, Math.max(1024, Number(memoryMb) || config.memoryMb)),
       slugs: slugs.filter(s => known.has(s)),
       session,
+      theme: ['red', 'green', 'purple', 'grey', 'babyblue'].includes(theme) ? theme : 'red',
       log: m => send('status', m),
     });
   } finally { busy = false; }
@@ -98,8 +99,8 @@ handle('play', async ({ slugs, memoryMb, version }) => {
 app.whenReady().then(() => {
   win = new BrowserWindow({
     width: 980, height: 640, minWidth: 820, minHeight: 560,
-    backgroundColor: '#0b0b0d', title: 'Siurak Client', autoHideMenuBar: true,
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0b0b0d', symbolColor: '#ffffff', height: 36 },
+    backgroundColor: '#0b0b0d', title: 'Stack Client', autoHideMenuBar: true,
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0a0a0c', symbolColor: '#ffffff', height: 54 },
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.loadFile(path.join(__dirname, 'index.html'));

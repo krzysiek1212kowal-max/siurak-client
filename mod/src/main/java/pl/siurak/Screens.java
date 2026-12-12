@@ -16,8 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class Screens {
-	private static final int RED = 0xFFE0182D, RED_DARK = 0xFF5A0A13, WHITE = 0xFFFFFFFF, GREY = 0xFF8E8E99;
-	private static final int PANEL = 0xF50C0C0F, SIDE = 0xFF111115, CARD = 0xFF17171C, HOVER = 0xFF23161A, LINE = 0xFF2A2A32;
+	private static final int WHITE = 0xFFFFFFFF, GREY = 0xFF8E8E99;
+	private static final int PANEL = 0xF50C0C0F, SIDE = 0xFF111115, CARD = 0xFF17171C, LINE = 0xFF2A2A32;
 
 	private interface Painter { void paint(GuiGraphicsExtractor g, boolean hover); }
 	private interface Click { void at(double mouseX); }
@@ -55,7 +55,7 @@ public final class Screens {
 			areas.clear();
 			// Przycisk zamkniecia w naglowku.
 			area(left + w - 22, top + 6, 16, 16, (g, hover) -> {
-				g.fill(left + w - 22, top + 6, left + w - 6, top + 22, hover ? RED : CARD);
+				g.fill(left + w - 22, top + 6, left + w - 6, top + 22, hover ? Theme.accent() : CARD);
 				g.centeredText(font, "x", left + w - 14, top + 10, WHITE);
 			}, mx -> onClose());
 			build();
@@ -67,16 +67,16 @@ public final class Screens {
 
 		/** Ramka karty z czerwonym akcentem po najechaniu. */
 		void card(GuiGraphicsExtractor g, int x, int y, int cw, int ch, boolean hover, boolean accent) {
-			g.fill(x, y, x + cw, y + ch, hover ? RED : LINE);
-			g.fill(x + 1, y + 1, x + cw - 1, y + ch - 1, hover ? HOVER : CARD);
-			if (accent) g.fill(x, y, x + 2, y + ch, RED);
+			g.fill(x, y, x + cw, y + ch, hover ? Theme.accent() : LINE);
+			g.fill(x + 1, y + 1, x + cw - 1, y + ch - 1, hover ? Theme.tint() : CARD);
+			if (accent) g.fill(x, y, x + 2, y + ch, Theme.accent());
 		}
 
 		void button(int x, int y, int bw, int bh, String label, Item icon, boolean primary, Runnable action) {
 			area(x, y, bw, bh, (g, hover) -> {
 				if (primary) {
-					g.fill(x, y, x + bw, y + bh, hover ? 0xFFFF3B4F : RED);
-					g.fill(x, y + bh - 2, x + bw, y + bh, RED_DARK);
+					g.fill(x, y, x + bw, y + bh, hover ? Theme.hot() : Theme.accent());
+					g.fill(x, y + bh - 2, x + bw, y + bh, Theme.dark());
 				} else {
 					card(g, x, y, bw, bh, hover, hover);
 				}
@@ -93,12 +93,12 @@ public final class Screens {
 			g.fill(0, 0, width, height, 0xA0050506);
 			int y = top + slide;
 			g.fill(left + 4, y + 4, left + w + 4, y + h + 4, 0x70000000);
-			g.fill(left - 1, y - 1, left + w + 1, y + h + 1, RED_DARK);
+			g.fill(left - 1, y - 1, left + w + 1, y + h + 1, Theme.dark());
 			g.fill(left, y, left + w, y + h, PANEL);
 			// Naglowek ze skosnym pasem.
-			for (int i = 0; i < 28; i++) g.fill(left, y + i, left + 104 - i / 2, y + i + 1, RED_DARK);
-			g.fill(left, y + 28, left + w, y + 29, RED);
-			g.text(font, "SIURAK", left + 10, y + 10, WHITE, true);
+			for (int i = 0; i < 28; i++) g.fill(left, y + i, left + 104 - i / 2, y + i + 1, Theme.dark());
+			g.fill(left, y + 28, left + w, y + 29, Theme.accent());
+			g.text(font, "STACK CLIENT", left + 10, y + 10, WHITE, true);
 			g.text(font, title.getString(), left + 112, y + 10, GREY, true);
 			background(g, y);
 			if (t >= 1F) {
@@ -136,8 +136,6 @@ public final class Screens {
 				Siurak.vanillaPause = true;
 				minecraft.gui.setScreen(new PauseScreen(true));
 			});
-			area(x, top + h - 20, full, 12, (g, hover) ->
-					g.centeredText(font, "Prawy SHIFT - opcje   C - zoom   L.ALT - freelook", left + w / 2, top + h - 18, GREY), mx -> {});
 		}
 
 		@Override
@@ -177,6 +175,10 @@ public final class Screens {
 				toggle("Mini totem", "Mniejszy totem w ręce", Items.TOTEM_OF_UNDYING, () -> c.miniTotem, v -> c.miniTotem = v);
 				toggle("Menu ESC", "Własne menu pauzy", Items.PAINTING, () -> c.customEsc, v -> c.customEsc = v);
 				slider("Zoom", () -> c.zoom, v -> c.zoom = v, 2, 10, 1);
+				button(left + 84, top + 35 + row * 32, w - 92, 22, "Motyw: " + Theme.current().name(), null, false, () -> {
+					Theme.next();
+					refresh();
+				});
 			} else {
 				slider("Rozmiar ręki %", () -> c.handScale, v -> c.handScale = v, 30, 150, 5);
 				slider("Przesunięcie X", () -> c.handX, v -> c.handX = v, -50, 50, 5);
@@ -198,8 +200,8 @@ public final class Screens {
 		private void tabButton(int i) {
 			int y = top + 35 + i * 24;
 			area(left, y, 76, 22, (g, hover) -> {
-				if (tab == i || hover) g.fill(left, y, left + 76, y + 22, tab == i ? RED_DARK : HOVER);
-				if (tab == i) g.fill(left, y, left + 3, y + 22, RED);
+				if (tab == i || hover) g.fill(left, y, left + 76, y + 22, tab == i ? Theme.dark() : Theme.tint());
+				if (tab == i) g.fill(left, y, left + 3, y + 22, Theme.accent());
 				g.text(font, TABS[i], left + 10, y + 7, tab == i ? WHITE : GREY, true);
 			}, mx -> {
 				tab = i;
@@ -216,7 +218,7 @@ public final class Screens {
 				g.text(font, name, x + 30, y + 5, WHITE, true);
 				g.text(font, info, x + 30, y + 16, GREY, false);
 				int sx = x + cw - 32, knob = on ? sx + 14 : sx + 2;
-				g.fill(sx, y + 8, sx + 26, y + 20, on ? RED : LINE);
+				g.fill(sx, y + 8, sx + 26, y + 20, on ? Theme.accent() : LINE);
 				g.fill(knob, y + 10, knob + 10, y + 18, WHITE);
 			}, mx -> {
 				set.accept(!get.getAsBoolean());
@@ -231,10 +233,10 @@ public final class Screens {
 				card(g, x, y, cw, 28, hover, false);
 				String value = String.valueOf(get.getAsInt());
 				g.text(font, name, x + 10, y + 5, WHITE, true);
-				g.text(font, value, x + cw - 10 - font.width(value), y + 5, RED, true);
+				g.text(font, value, x + cw - 10 - font.width(value), y + 5, Theme.accent(), true);
 				int fill = Math.round(track * (get.getAsInt() - min) / (float) (max - min));
 				g.fill(x + 10, y + 19, x + 10 + track, y + 22, LINE);
-				g.fill(x + 10, y + 19, x + 10 + fill, y + 22, RED);
+				g.fill(x + 10, y + 19, x + 10 + fill, y + 22, Theme.accent());
 				g.fill(x + 8 + fill, y + 16, x + 12 + fill, y + 25, WHITE);
 			}, mx -> {
 				double part = Math.max(0, Math.min(1, (mx - x - 10) / track));

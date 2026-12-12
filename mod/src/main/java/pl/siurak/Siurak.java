@@ -18,10 +18,12 @@ public final class Siurak implements ClientModInitializer {
 	public static float lookYaw, lookPitch;
 	/** Gdy true, otwieramy zwykle menu pauzy zamiast naszego. */
 	public static boolean vanillaPause;
+	private static boolean shiftWas;
 
 	@Override
 	public void onInitializeClient() {
 		config = Config.load();
+		System.out.println("[Stack Client] zaladowany");
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("siurak", "keys"));
 		KeyMapping menu = key("menu", InputConstants.KEY_RSHIFT, category);
 		KeyMapping zoom = key("zoom", InputConstants.KEY_C, category);
@@ -39,7 +41,12 @@ public final class Siurak implements ClientModInitializer {
 				mc.options.setCameraType(previousCamera);
 			}
 			freelook = want;
-			while (menu.consumeClick()) mc.gui.setScreen(new Screens.Options(null));
+			// Dodatkowo czytamy prawy Shift bezposrednio, gdyby przypisanie klawisza nie zadzialalo.
+			boolean shift = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+			boolean open = shift && !shiftWas;
+			shiftWas = shift;
+			while (menu.consumeClick()) open = true;
+			if (open && mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new Screens.Options(null));
 			if (config.toggleSprint && mc.player != null && mc.options.keyUp.isDown()) mc.player.setSprinting(true);
 		});
 

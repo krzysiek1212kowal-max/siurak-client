@@ -1,9 +1,9 @@
 {
-  "name": "siurak-client",
-  "productName": "Siurak Client",
+  "name": "stack-client",
+  "productName": "Stack Client",
   "version": "0.1.0",
   "description": "Launcher Minecraft Java (Fabric)",
-  "author": "siurak",
+  "author": "stack",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -14,9 +14,24 @@
     "electron-builder": "^26.0.0"
   },
   "build": {
-    "appId": "pl.siurak.client",
-    "files": ["src/**/*", "config.json", "mods.json", "mods-legacy.json", "bundled/**/*"],
-    "win": { "target": "nsis" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "appId": "pl.stackclient.client",
+    "files": [
+      "src/**/*",
+      "config.json",
+      "mods.json",
+      "mods-legacy.json",
+      "bundled/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Stack Client",
+      "runAfterFinish": true
+    }
   }
 }

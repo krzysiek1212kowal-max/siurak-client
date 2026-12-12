@@ -12,7 +12,7 @@ const run = require('util').promisify(execFile);
 const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const listVersions = async () => (await getJson(MANIFEST)).versions.filter(v => v.type === 'release' && supported(v.id)).map(v => v.id);
 
-const UA = { 'User-Agent': 'siurak-client/0.1.0' };
+const UA = { 'User-Agent': 'stack-client/0.1.0' };
 
 async function get(url) {
   const res = await fetch(url, { headers: UA });
@@ -53,7 +53,7 @@ async function installJava(root, component, log) {
   return path.join(dir, 'bin', 'javaw.exe');
 }
 
-async function launch({ root, version, memoryMb, session, slugs, log }) {
+async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
   log('Lista wersji…');
   const manifest = await getJson(MANIFEST);
   const entry = manifest.versions.find(v => v.id === version);
@@ -116,7 +116,7 @@ async function launch({ root, version, memoryMb, session, slugs, log }) {
   const { files, skipped } = await resolveMods(version === '26.3' ? [...new Set([...slugs, 'fabric-api'])] : slugs, version, getJson, legacy ? 'legacy-fabric' : 'fabric');
   await pool(files, f => download(f.url, safeJoin(modDir, f.name), f.sha1), 6);
   const listFile = path.join(gameDir, 'managed-mods.json');
-  // Wlasny mod Siurak (dolaczany do instalatora), na razie tylko dla 26.3.
+  // Wlasny mod Stack Client (dolaczany do instalatora), na razie tylko dla 26.3.
   const own = path.join(__dirname, '..', 'bundled', 'siurak-mod.jar');
   if (version === '26.3' && fs.existsSync(own)) {
     await fsp.writeFile(path.join(modDir, 'siurak-mod.jar'), await fsp.readFile(own));
@@ -135,7 +135,7 @@ async function launch({ root, version, memoryMb, session, slugs, log }) {
     game_directory: gameDir, assets_root: assets, assets_index_name: meta.assetIndex.id,
     natives_directory: nativesDir,
     user_properties: '{}', auth_session: session.accessToken, game_assets: path.join(assets, 'virtual', 'legacy'), library_directory: libDir, classpath_separator: ';',
-    launcher_name: 'siurak', launcher_version: '0.1.0', classpath: classpath.join(';'),
+    launcher_name: 'stackclient', launcher_version: '0.1.0', classpath: classpath.join(';'),
   };
   // Oficjalna konfiguracja log4j (zabezpiecza stare wersje przed Log4Shell).
   const logCfg = meta.logging?.client;
@@ -157,6 +157,15 @@ async function launch({ root, version, memoryMb, session, slugs, log }) {
     ...gameArgs,
     ...expandArgs(fabric.arguments?.game, vars),
   ];
+
+  // Motyw z launchera trafia do ustawien moda w grze.
+  try {
+    const cfgFile = path.join(gameDir, 'config', 'siurak.json');
+    const cfg = await fsp.readFile(cfgFile, 'utf8').then(JSON.parse, () => ({}));
+    cfg.theme = theme || 'red';
+    await fsp.mkdir(path.dirname(cfgFile), { recursive: true });
+    await fsp.writeFile(cfgFile, JSON.stringify(cfg, null, 2));
+  } catch {}
 
   log('Uruchamianie…');
   const child = spawn(java, args, { cwd: gameDir, detached: true, stdio: 'ignore' });

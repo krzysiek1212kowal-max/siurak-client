@@ -42,3 +42,20 @@ test('import i duplikaty', async () => {
   assert.deepEqual(await disableDuplicates(path.join(dst, 'mods'), ['managed.jar']), ['ok.jar']);
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test('wykrywanie zrodel', async () => {
+  const { findSources } = require('../src/importer');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'src-'));
+  const appData = path.join(root, 'AppData', 'Roaming'), home = root;
+  fs.mkdirSync(path.join(appData, '.minecraft', 'mods'), { recursive: true });
+  fs.mkdirSync(path.join(appData, 'PrismLauncher', 'instances', 'PvP', '.minecraft', 'mods'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'curseforge', 'minecraft', 'Instances', 'Pack', 'mods'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.lunarclient', 'profiles', 'lunar', '1.8', 'resourcepacks'), { recursive: true });
+  const found = (await findSources({ appData, home, local: path.join(root, 'AppData', 'Local') })).map(s => s.label);
+  assert.ok(found.includes('Minecraft'));
+  assert.ok(found.includes('Prism: PvP'));
+  assert.ok(found.includes('CurseForge: Pack'));
+  assert.ok(found.some(l => l.startsWith('Lunar')));
+  assert.equal(new Set(found).size, found.length);
+  fs.rmSync(root, { recursive: true, force: true });
+});

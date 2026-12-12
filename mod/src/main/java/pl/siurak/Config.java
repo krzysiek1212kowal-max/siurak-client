@@ -13,6 +13,7 @@ public final class Config {
 	public boolean armor = true, coords = true, fps = true, keys = false, waypoints = true;
 	public boolean toggleSprint = false, miniTotem = true, customEsc = true;
 	public boolean customTab = true;
+	public String theme = "red";
 	public int zoom = 4;          // krotnosc przyblizenia
 	public int handX = 0, handY = 0, handZ = 0; // przesuniecie reki, w setnych bloku
 	public int handScale = 100;   // procent

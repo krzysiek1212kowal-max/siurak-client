@@ -1,4 +1,4 @@
-# Siurak Client 0.1
+# Stack Client 0.1
 
 Launcher Minecraft Java dla Windows 11. Wersje: 1.8.9, 1.12.2 (Legacy Fabric), 1.17.1 i od 1.18 w górę (Fabric). Wczesna wersja, nieprzetestowana z prawdziwą grą.
 
@@ -27,13 +27,13 @@ Niezadeklarowane konflikty nadal mogą się zdarzyć.
 Freelook bywa zabroniony na serwerach - sprawdź regulamin.
 
 Na 1.8.9 i 1.12.2 lista to tylko podstawy (`mods-legacy.json`, niesprawdzone). Własne pliki .jar
-można wrzucać do `%APPDATA%\.siurak\instances\<wersja>\mods`.
+można wrzucać do `%APPDATA%\.stackclient\instances\<wersja>\mods`.
 
 ## Mod w grze (tylko 26.3, NIESKOMPILOWANY)
-Kod w `mod/`. Buduje go GitHub Actions i dołącza do instalatora. Jeśli krok "Mod Siurak" w logu ma błąd,
+Kod w `mod/`. Buduje go GitHub Actions i dołącza do instalatora. Jeśli krok "Mod Stack Client" w logu ma błąd,
 instalator powstanie BEZ moda.
 Klawisze (zmienisz w Sterowaniu): prawy Shift - opcje clienta, C - zoom, lewy Alt (trzymaj) - freelook.
-ESC otwiera menu Siurak. Freelook ma niesprawdzone punkty zaczepienia i może nie działać.
+ESC otwiera menu Stack Client. Freelook ma niesprawdzone punkty zaczepienia i może nie działać.
 Brak: saturacji kolorów, znaczników waypointów w świecie (są na HUD).
 Custom Tab pokazuje nicki i ping; nie pokazuje głów, rang ani wyników ze scoreboardu.
 

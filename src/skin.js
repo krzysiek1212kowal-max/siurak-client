@@ -23,7 +23,7 @@ const SkinView = (() => {
       g.fillRect(u, v + d, 2 * (w + d), h);
     };
     for (const p of parts(false)) box(p.uv, p.size, p.id === 'head' ? '#26262c' : p.id.endsWith('leg') ? '#111114' : '#1b1b20');
-    g.fillStyle = '#e0182d';
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--red').trim() || '#e0182d';
     g.fillRect(9, 11, 2, 2); g.fillRect(13, 11, 2, 2);   // oczy
     g.fillRect(23, 20, 2, 12);                           // pas na tulowiu
     g.fillRect(44, 28, 4, 2); g.fillRect(36, 60, 4, 2);  // mankiety

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 final class Hud {
-	private static final int WHITE = 0xFFFFFFFF, RED = 0xFFE0182D, BG = 0xB0070708;
+	private static final int WHITE = 0xFFFFFFFF, BG = 0xB0070708;
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	static void draw(Minecraft mc, GuiGraphicsExtractor g) {
@@ -33,13 +33,13 @@ final class Hud {
 				if (stack.isEmpty()) continue;
 				int x = g.guiWidth() - 54;
 				g.fill(x - 3, ay - 2, g.guiWidth() - 2, ay + 18, BG);
-				g.fill(g.guiWidth() - 4, ay - 2, g.guiWidth() - 2, ay + 18, RED);
+				g.fill(g.guiWidth() - 4, ay - 2, g.guiWidth() - 2, ay + 18, Theme.accent());
 				g.fakeItem(stack, x, ay);
 				if (stack.isDamageableItem()) {
 					int left = stack.getMaxDamage() - stack.getDamageValue();
 					float part = left / (float) stack.getMaxDamage();
 					g.text(mc.font, String.valueOf(left), x + 20, ay + 3, WHITE, true);
-					g.fill(x + 20, ay + 13, x + 20 + Math.round(26 * part), ay + 15, part > 0.25F ? 0xFF3DDC68 : RED);
+					g.fill(x + 20, ay + 13, x + 20 + Math.round(26 * part), ay + 15, part > 0.25F ? 0xFF3DDC68 : Theme.accent());
 				}
 				ay += 22;
 			}
@@ -64,14 +64,14 @@ final class Hud {
 
 	private static int line(Minecraft mc, GuiGraphicsExtractor g, String text, int y) {
 		g.fill(2, y - 3, mc.font.width(text) + 12, y + 11, BG);
-		g.fill(2, y - 3, 4, y + 11, RED);
+		g.fill(2, y - 3, 4, y + 11, Theme.accent());
 		g.text(mc.font, text, 8, y, WHITE, true);
 		return y + 16;
 	}
 
 	private static void key(Minecraft mc, GuiGraphicsExtractor g, String label, int x, int y, int w, boolean down) {
-		g.fill(x, y, x + w, y + 16, down ? RED : BG);
-		g.fill(x, y + 15, x + w, y + 16, RED);
+		g.fill(x, y, x + w, y + 16, down ? Theme.accent() : BG);
+		g.fill(x, y + 15, x + w, y + 16, Theme.accent());
 		g.centeredText(mc.font, label, x + w / 2, y + 4, WHITE);
 	}
 }

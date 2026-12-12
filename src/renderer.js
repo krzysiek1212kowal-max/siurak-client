@@ -3,6 +3,17 @@ const status = t => ($('#status').textContent = t);
 const hint = t => ($('#skinHint').textContent = t);
 const off = new Set(JSON.parse(localStorage.getItem('off') || '[]'));
 const view = SkinView.create($('#stage'));
+const THEMES = [['red', 'Czerwony', '#e0182d'], ['green', 'Zielony', '#1fbf5b'], ['purple', 'Fioletowy', '#8b3dff'], ['grey', 'Czarno-szary', '#b4b4be'], ['babyblue', 'Baby blue', '#7cc8ff']];
+let theme = localStorage.getItem('theme');
+if (!THEMES.some(t => t[0] === theme)) theme = 'red';
+function applyTheme(id) {
+  theme = id;
+  document.documentElement.dataset.theme = id;
+  localStorage.setItem('theme', id);
+  if (typeof current !== 'undefined' && !current.url) { current.img = view.fallback(); drawSkin(); }
+  document.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+}
+document.documentElement.dataset.theme = theme;
 const goTab = name => $(`nav [data-tab=${name}]`).click();
 document.querySelectorAll('[data-go]').forEach(b => (b.onclick = () => goTab(b.dataset.go)));
 const DEFAULT_HINT = $('#skinHint').textContent;
@@ -126,7 +137,7 @@ $('#play').onclick = async () => {
   $('#play').disabled = true;
   $('#bar').classList.add('busy');
   try {
-    const r = await call('play', { slugs: slugs.filter(s => !off.has(s)), memoryMb: $('#ram').value, version: $('#version').value });
+    const r = await call('play', { slugs: slugs.filter(s => !off.has(s)), memoryMb: $('#ram').value, theme, version: $('#version').value });
     status(`Gra uruchomiona. Zainstalowane mody: ${r.installed}.` +
       (r.skipped.length ? '\nPominięte: ' + r.skipped.map(s => `${s.slug} (${s.reason})`).join(', ') : ''));
   } catch (e) { status(e.message); }
@@ -219,6 +230,15 @@ $('#doImport').onclick = async () => {
   } catch (e) { $('#impStatus').textContent = e.message; }
   $('#doImport').disabled = false;
 };
+
+for (const [id, name, color] of THEMES) {
+  const b = document.createElement('button'); b.className = 'swatch'; b.dataset.id = id; b.title = name;
+  b.style.setProperty('--c', color); b.setAttribute('aria-label', name);
+  const label = document.createElement('span'); label.textContent = name; b.append(label);
+  b.onclick = () => applyTheme(id);
+  $('#themes').append(b);
+}
+applyTheme(theme);
 
 (async () => {
   drawSkin();
