@@ -131,7 +131,7 @@ async function launch({ root, version, memoryMb, session, slugs, log }) {
 
   const vars = {
     auth_player_name: session.name, auth_uuid: session.uuid, auth_access_token: session.accessToken,
-    auth_xuid: '', clientid: '', user_type: 'msa', version_name: version, version_type: 'release',
+    auth_xuid: '', clientid: '', user_type: session.offline ? 'legacy' : 'msa', version_name: version, version_type: 'release',
     game_directory: gameDir, assets_root: assets, assets_index_name: meta.assetIndex.id,
     natives_directory: nativesDir,
     user_properties: '{}', auth_session: session.accessToken, game_assets: path.join(assets, 'virtual', 'legacy'), library_directory: libDir, classpath_separator: ';',

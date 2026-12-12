@@ -39,3 +39,19 @@ test('walidacja skina', () => {
   assert.throws(() => checkSkin(png(128, 128)));
   assert.throws(() => checkSkin(Buffer.from('nie png')));
 });
+
+test('sesja offline', () => {
+  const { offlineSession } = require('../src/core');
+  const s = offlineSession('Notch');
+  assert.equal(s.uuid.length, 32);
+  assert.equal(s.uuid, offlineSession('Notch').uuid);
+  assert.throws(() => offlineSession('a'));
+  assert.throws(() => offlineSession('zły nick!'));
+});
+
+test('plan RAM', () => {
+  const { ramPlan } = require('../src/core');
+  assert.deepEqual(ramPlan(16384), { totalMb: 16384, maxMb: 14336, recommendedMb: 8192 });
+  assert.equal(ramPlan(4096).maxMb, 2048);
+  assert.equal(ramPlan(65536).maxMb, 32768);
+});

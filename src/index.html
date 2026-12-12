@@ -17,6 +17,8 @@
     <canvas id="face" width="8" height="8"></canvas>
     <div><p id="who">Niezalogowany</p><small>Konto Java</small></div>
     <button class="btn" id="login">Zaloguj się</button>
+    <input id="nick" maxlength="16" placeholder="Nick (offline)" aria-label="Nick offline" autocomplete="off">
+    <button class="ghost" id="offline">Graj bez logowania</button>
   </div>
 </nav>
 <main>
@@ -101,7 +103,9 @@
     <div class="card">
       <p class="sub">Pamięć RAM dla gry</p>
       <p id="ramText"></p>
-      <input type="range" id="ram" min="2048" max="8192" step="512" aria-label="Pamięć RAM">
+      <input type="range" id="ram" min="1024" max="8192" step="512" aria-label="Pamięć RAM">
+      <p class="sub" id="ramInfo"></p>
+      <button class="ghost" id="ramAuto">Ustaw zalecane</button>
     </div>
     <div class="card">
       <p class="sub">Foldery gry</p>

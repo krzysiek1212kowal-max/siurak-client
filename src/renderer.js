@@ -45,6 +45,8 @@ async function account(user) {
   $('#who').textContent = user ? user.name : 'Niezalogowany';
   $('#nametag').textContent = user ? user.name : 'Niezalogowany';
   $('#login').textContent = user ? 'Wyloguj' : 'Zaloguj się';
+  $('#nick').hidden = $('#offline').hidden = !!user;
+  $('#nametag').textContent = user ? user.name + (user.offline ? ' (offline)' : '') : 'Niezalogowany';
   $('#play').disabled = !user;
   current = user?.skin
     ? { img: await loadImage(user.skin.url), slim: user.skin.slim, url: user.skin.url }
@@ -109,6 +111,16 @@ $('#login').onclick = async () => {
   } catch (e) { status(e.message); }
   $('#login').disabled = false;
 };
+
+$('#offline').onclick = async () => {
+  try {
+    const name = $('#nick').value.trim();
+    await account(await call('offline', { name }));
+    localStorage.setItem('nick', name);
+    status('Tryb offline. Zaloguj się na konto w grze (przycisk Account Switcher).');
+  } catch (e) { status(e.message); }
+};
+$('#nick').value = localStorage.getItem('nick') || '';
 
 $('#play').onclick = async () => {
   $('#play').disabled = true;
@@ -225,8 +237,13 @@ $('#doImport').onclick = async () => {
   }
   showMods();
   const ram = $('#ram');
-  ram.value = localStorage.getItem('ram') || cfg.memoryMb;
-  const show = () => ($('#ramText').textContent = $('#sRam').textContent = ram.value / 1024 + ' GB');
+  const gb = mb => (mb / 1024).toFixed(mb % 1024 ? 1 : 0) + ' GB';
+  ram.max = cfg.ram.maxMb;
+  const savedRam = Number(localStorage.getItem('ram'));
+  ram.value = Math.min(cfg.ram.maxMb, savedRam || cfg.ram.recommendedMb);
+  $('#ramInfo').textContent = `Twój komputer ma ${gb(cfg.ram.totalMb)} RAM. Maksimum dla gry: ${gb(cfg.ram.maxMb)} (2 GB zostaje dla systemu). Zalecane: ${gb(cfg.ram.recommendedMb)}.`;
+  $('#ramAuto').onclick = () => { ram.value = cfg.ram.recommendedMb; ram.oninput(); };
+  const show = () => ($('#ramText').textContent = $('#sRam').textContent = gb(Number(ram.value)));
   ram.oninput = () => { show(); localStorage.setItem('ram', ram.value); };
   show();
   try { const user = await call('restore'); if (user) await account(user); } catch (e) { status(e.message); }

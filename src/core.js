@@ -101,4 +101,19 @@ function checkSkin(buf) {
   return buf;
 }
 
-module.exports = { checkSkin, isLegacy, supported, jvmFlags, libKey, allowed, mavenPath, expandArgs, safeJoin, resolveMods };
+// Nick offline: 3-16 znakow, litery, cyfry, podkreslenie. UUID jak w Minecraft (md5 "OfflinePlayer:nick").
+function offlineSession(name) {
+  if (!/^\w{3,16}$/.test(name)) throw new Error('Nick: 3-16 znaków (litery, cyfry, _).');
+  const h = require('crypto').createHash('md5').update('OfflinePlayer:' + name).digest();
+  h[6] = (h[6] & 0x0f) | 0x30; h[8] = (h[8] & 0x3f) | 0x80;
+  return { name, uuid: h.toString('hex'), accessToken: '0', offline: true, skin: null };
+}
+
+// Limity pamieci gry (MB) zalezne od RAM komputera: zostaje min. 2 GB dla systemu.
+function ramPlan(totalMb) {
+  const max = Math.max(2048, Math.min(32768, Math.floor((totalMb - 2048) / 512) * 512));
+  const rec = Math.min(max, Math.max(2048, Math.min(8192, Math.round(totalMb / 2 / 512) * 512)));
+  return { totalMb, maxMb: max, recommendedMb: rec };
+}
+
+module.exports = { ramPlan, offlineSession, checkSkin, isLegacy, supported, jvmFlags, libKey, allowed, mavenPath, expandArgs, safeJoin, resolveMods };

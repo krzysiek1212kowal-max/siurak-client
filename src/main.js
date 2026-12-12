@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const auth = require('./auth');
 const { launch, listVersions } = require('./game');
-const { isLegacy, supported, checkSkin } = require('./core');
+const { ramPlan, isLegacy, supported, checkSkin, offlineSession } = require('./core');
 const config = require('../config.json');
 const modGroups = require('../mods.json');
 const legacyGroups = require('../mods-legacy.json');
@@ -28,7 +28,7 @@ function handle(name, fn) {
 }
 
 handle('init', async () => ({
-  version: config.minecraftVersion, memoryMb: config.memoryMb, mods: modGroups, legacyMods: legacyGroups,
+  version: config.minecraftVersion, memoryMb: config.memoryMb, ram: ramPlan(Math.floor(require('os').totalmem() / 1048576)), mods: modGroups, legacyMods: legacyGroups,
   versions: await listVersions().catch(() => [config.minecraftVersion, '1.21.11', '1.19.4', '1.18.2', '1.17.1', '1.12.2', '1.8.9']),
 }));
 handle('restore', async () => {
@@ -43,9 +43,13 @@ handle('login', async () => {
     shell.openExternal('https://www.microsoft.com/link');
   }));
 });
+handle('offline', ({ name }) => {
+  session = offlineSession(String(name || '').trim());
+  return { name: session.name, skin: null, offline: true };
+});
 handle('logout', () => { session = null; fs.rmSync(tokenFile(), { force: true }); });
 handle('skin', async ({ dataUrl, slim }) => {
-  if (!session) throw new Error('Najpierw się zaloguj.');
+  if (!session || session.offline) throw new Error('Skin można zmienić tylko po zalogowaniu na konto.');
   const png = checkSkin(Buffer.from(String(dataUrl).split(',')[1] || '', 'base64'));
   await auth.uploadSkin(session.accessToken, png, !!slim);
 });
@@ -83,7 +87,7 @@ handle('play', async ({ slugs, memoryMb, version }) => {
     return await launch({
       root: path.join(app.getPath('appData'), '.siurak'),
       version,
-      memoryMb: Math.min(16384, Math.max(2048, Number(memoryMb) || config.memoryMb)),
+      memoryMb: Math.min(ramPlan(Math.floor(require('os').totalmem() / 1048576)).maxMb, Math.max(1024, Number(memoryMb) || config.memoryMb)),
       slugs: slugs.filter(s => known.has(s)),
       session,
       log: m => send('status', m),

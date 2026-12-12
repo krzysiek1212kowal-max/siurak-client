@@ -41,3 +41,9 @@ Custom Tab pokazuje nicki i ping; nie pokazuje głów, rang ani wyników ze scor
 Zakładka Import kopiuje do wybranej wersji mody Fabric (pasujące wg `fabric.mod.json`), paczki, shadery,
 konfiguracje, ustawienia, serwery i zrzuty. Źródła nie są zmieniane. Lokalizacje innych clientów są
 typowe i nietestowane; zawsze można wskazać folder ręcznie. Kont i haseł launcher nie kopiuje.
+
+## Gra bez logowania + konto w grze
+W lewym dolnym rogu wpisz nick i kliknij "Graj bez logowania", potem GRAJ. Gra startuje offline,
+a na konto logujesz się w grze modem In-Game Account Switcher (lista "Konto w grze"; logowanie
+przez jego własną, zatwierdzoną aplikację). Offline nie wejdziesz na serwery z weryfikacją konta,
+dopóki się w grze nie zalogujesz. Mod musi mieć wersję na wybraną wersję gry.
