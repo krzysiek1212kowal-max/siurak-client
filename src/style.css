@@ -106,5 +106,25 @@ input[type=range] { width:100%; accent-color:var(--red); margin-top:14px; }
 .swatch[aria-pressed=true] { border-color:#fff; box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c); }
 .swatch span { position:absolute; left:-14px; right:-14px; bottom:-20px; text-align:center; font-size:11px; color:var(--dim); white-space:nowrap; transform:skewX(12deg); }
 code { color:var(--red2); user-select:text; }
+
+.stat.profile { justify-content:flex-start; align-items:center; gap:10px; }
+.stat.profile #pName { flex:1; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.picon { flex:none; width:44px; height:44px; display:grid; place-items:center; font-size:26px; line-height:1; background:color-mix(in srgb,var(--red) 20%,#0b0b0e); border:2px solid var(--red); overflow:hidden; font-style:normal; }
+.picon img { width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+.stat.profile .picon { width:32px; height:32px; font-size:18px; }
+.pgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-top:6px; }
+.pcard { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line); padding:12px; display:grid; grid-template-columns:44px minmax(0,1fr); gap:6px 12px; align-items:center; --cut:12px; }
+.pcard.on { border-left-color:var(--red); background:color-mix(in srgb,var(--red) 14%,var(--panel)); }
+.pcard b { display:block; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pcard small { color:var(--dim); }
+.pact { grid-column:1/3; display:flex; flex-wrap:wrap; gap:6px; }
+.pact button { padding:5px 10px; font-size:12px; }
+#peditor { margin-top:18px; display:grid; gap:10px; max-width:600px; }
+#peditor[hidden] { display:none; }
+#peditor input,#peditor select { background:rgba(0,0,0,.4); border:1px solid var(--line); border-left:4px solid var(--red); padding:10px 12px; }
+.icons { display:flex; flex-wrap:wrap; gap:6px; }
+.icons button { width:44px; height:44px; font-size:24px; border:2px solid var(--line); background:var(--panel); }
+.icons button[aria-pressed=true] { border-color:var(--red2); background:color-mix(in srgb,var(--red) 28%,transparent); }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 @media (max-width:900px) { #home.on { grid-template-columns:200px minmax(0,1fr) 250px; } h1 { font-size:36px; } }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }

@@ -53,7 +53,7 @@ async function installJava(root, component, log) {
   return path.join(dir, 'bin', 'javaw.exe');
 }
 
-async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
+async function launch({ root, version, instance, memoryMb, session, slugs, theme, log }) {
   log('Lista wersji…');
   const manifest = await getJson(MANIFEST);
   const entry = manifest.versions.find(v => v.id === version);
@@ -107,7 +107,7 @@ async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
 
   log('Mody…');
   // Osobny katalog gry, zeby nie ruszac .minecraft i recznie dodanych modow.
-  const gameDir = path.join(root, 'instances', version);
+  const gameDir = path.join(root, 'instances', instance || version);
   const modDir = path.join(gameDir, 'mods');
   await fsp.mkdir(modDir, { recursive: true });
   // Na 26.3 z wlasnym modem pomijamy mody o tych samych funkcjach i klawiszach.

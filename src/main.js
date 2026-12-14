@@ -67,18 +67,19 @@ handle('browse', async () => {
   if (!r.canceled) sources.push({ label: 'Wybrany folder', dir: r.filePaths[0], manual: true });
   return publicSources();
 });
-handle('import', async ({ id, version, what }) => {
+const instanceName = (instance, version) => /^[A-Za-z0-9_-]{1,40}$/.test(instance || '') ? instance : version;
+handle('import', async ({ id, version, what, instance }) => {
   const source = sources[id];
   if (!source) throw new Error('Wybierz źródło importu.');
   if (!supported(version)) throw new Error('Nieobsługiwana wersja.');
   if (busy) throw new Error('Poczekaj na koniec instalacji.');
   busy = true;
   try {
-    const target = path.join(app.getPath('appData'), '.ramclient', 'instances', version);
+    const target = path.join(app.getPath('appData'), '.ramclient', 'instances', instanceName(instance, version));
     return await importer.importFrom(source.dir, target, version, [].concat(what));
   } finally { busy = false; }
 });
-handle('play', async ({ slugs, memoryMb, version, theme }) => {
+handle('play', async ({ slugs, memoryMb, version, theme, instance }) => {
   if (!session) throw new Error('Najpierw się zaloguj.');
   if (!supported(version)) throw new Error('Nieobsługiwana wersja.');
   if (busy) throw new Error('Instalacja już trwa.');
@@ -88,6 +89,7 @@ handle('play', async ({ slugs, memoryMb, version, theme }) => {
     const result = await launch({
       root: path.join(app.getPath('appData'), '.ramclient'),
       version,
+      instance: instanceName(instance, version),
       memoryMb: Math.min(ramPlan(Math.floor(require('os').totalmem() / 1048576)).maxMb, Math.max(1024, Number(memoryMb) || config.memoryMb)),
       slugs: slugs.filter(s => known.has(s)),
       session,

@@ -45,7 +45,7 @@ public final class Screens {
 		@Override
 		protected void init() {
 			w = Math.min(width - 8, 360);
-			h = Math.min(height - 8, 228);
+			h = Math.min(height - 8, 256);
 			left = (width - w) / 2;
 			top = (height - h) / 2;
 			refresh();
@@ -167,6 +167,7 @@ public final class Screens {
 				toggle("Armor status", "Zbroja i wytrzymałość", Items.DIAMOND_CHESTPLATE, () -> c.armor, v -> c.armor = v);
 				toggle("Współrzędne", "Pozycja XYZ", Items.MAP, () -> c.coords, v -> c.coords = v);
 				toggle("Licznik FPS", "Klatki na sekundę", Items.CLOCK, () -> c.fps, v -> c.fps = v);
+				toggle("Ping", "Opóźnienie do serwera", Items.REPEATER, () -> c.ping, v -> c.ping = v);
 				toggle("Klawisze", "WASD i spacja", Items.STONE_BUTTON, () -> c.keys, v -> c.keys = v);
 				toggle("Waypointy", "Odległość i kierunek", Items.COMPASS, () -> c.waypoints, v -> c.waypoints = v);
 				toggle("Custom Tab", "Lista graczy z pingiem", Items.PLAYER_HEAD, () -> c.customTab, v -> c.customTab = v);
@@ -210,7 +211,7 @@ public final class Screens {
 		}
 
 		private void toggle(String name, String info, Item icon, BooleanSupplier get, Consumer<Boolean> set) {
-			int x = left + 84, y = top + 35 + row++ * 32, cw = w - 92;
+			int x = left + 84, y = top + 35 + row++ * 30, cw = w - 92;
 			area(x, y, cw, 28, (g, hover) -> {
 				boolean on = get.getAsBoolean();
 				card(g, x, y, cw, 28, hover, on);

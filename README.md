@@ -52,3 +52,8 @@ dopóki się w grze nie zalogujesz. Mod musi mieć wersję na wybraną wersję g
 Katalog `menu-mods/` zawiera osobny, maly mod dla kazdej rodziny wersji 1.17.1-1.21.11 (FPS, ping, koordynaty, Armor status, przelaczniki).
 GitHub Actions buduje je w zadaniu `menu` (kazda wersja osobno) i dolacza do instalatora jako `bundled/ram-menu-<wersja>.jar`.
 Jesli ktoras wersja sie nie zbuduje, launcher po prostu nie doda jej menu. Pelne menu (freelook, widok reki, waypointy, Custom Tab) jest tylko na 26.3.
+
+## Edytor HUD (prawy Shift)
+Prawy Shift otwiera edytor w stylu starego Feathera: przeciagnij element myszka, uchwyt w prawym dolnym rogu zmienia rozmiar,
+klawisze + i - skaluja element pod kursorem. Na dole: przelaczniki elementow, "Resetuj uklad" i "Gotowe".
+Na 26.3 dodatkowo przyciski "Opcje clienta" i "Waypointy". Polozenie i skala zapisuja sie w pliku konfiguracji.

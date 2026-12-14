@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ramclient_menu",
+  "version": "${version}",
+  "name": "RAM Client Menu",
+  "description": "Edytor HUD RAM Client (prawy Shift): FPS, ping, koordynaty, Armor status. Przesuwanie i skalowanie.",
+  "authors": [
+    "RAM Client"
+  ],
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pl.ramclient.menu.RamMenu"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.14.0",
+    "minecraft": ">=1.19.3 <1.20",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

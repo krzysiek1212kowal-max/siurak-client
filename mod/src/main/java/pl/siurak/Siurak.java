@@ -46,7 +46,10 @@ public final class Siurak implements ClientModInitializer {
 			boolean open = shift && !shiftWas;
 			shiftWas = shift;
 			while (menu.consumeClick()) open = true;
-			if (open && mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new Screens.Options(null));
+			if (open && mc.player != null) {
+				if (mc.gui.screen() == null) mc.gui.setScreen(new Editor());
+				else if (mc.gui.screen() instanceof Editor) mc.gui.setScreen(null);
+			}
 			if (config.toggleSprint && mc.player != null && mc.options.keyUp.isDown()) mc.player.setSprinting(true);
 		});
 

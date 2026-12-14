@@ -11,6 +11,7 @@
   <div class="logo"><i></i><b>RAM</b>CLIENT</div>
   <nav>
     <button class="on" data-tab="home">Graj</button>
+    <button data-tab="profiles">Profile</button>
     <button data-tab="mods">Mody</button>
     <button data-tab="import">Import</button>
     <button data-tab="settings">Ustawienia</button>
@@ -47,6 +48,7 @@
     </div>
     <aside class="side launchbox">
       <h1>RAM<span>CLIENT</span></h1>
+      <button class="stat profile" id="profileBtn" data-go="profiles" title="Zmień profil"><span class="picon" id="pIcon"></span><span id="pName"></span><small>Zmień</small></button>
       <div class="chips" id="info"></div>
       <div id="quick"></div>
       <select id="version" aria-label="Wersja gry"></select>
@@ -54,6 +56,29 @@
       <div id="bar"></div>
       <div id="status" role="status"></div>
     </aside>
+  </section>
+  <section id="profiles">
+    <h2>Profile</h2>
+    <p class="sub">Profil ma własną wersję gry, zestaw modów (wybierzesz go w zakładce Mody) i osobne foldery gry: światy, ustawienia, paczki tekstur.</p>
+    <div class="tools"><button class="btn cut" id="pNew">Nowy profil</button></div>
+    <div class="pgrid" id="plist"></div>
+    <div class="card cut" id="peditor" hidden>
+      <h3 id="pTitle"></h3>
+      <input id="pEditName" maxlength="24" placeholder="Nazwa profilu" aria-label="Nazwa profilu" autocomplete="off">
+      <select id="pEditVer" aria-label="Wersja profilu"></select>
+      <h3>Ikona</h3>
+      <div class="icons" id="pIcons"></div>
+      <div class="row">
+        <button class="ghost" id="pUpload">Wgraj własną ikonę…</button>
+        <input type="file" id="pFile" accept="image/*" hidden>
+        <span class="picon" id="pPrev"></span>
+      </div>
+      <div class="row">
+        <button class="btn" id="pSave">Zapisz</button>
+        <button class="ghost" id="pCancel">Anuluj</button>
+      </div>
+      <p id="pErr" class="sub" role="alert"></p>
+    </div>
   </section>
   <section id="mods">
     <h2>Mody</h2>
