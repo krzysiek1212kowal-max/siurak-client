@@ -4,7 +4,7 @@ const fsp = fs.promises;
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
-const { allowed, mavenPath, expandArgs, safeJoin, resolveMods, isLegacy, supported, jvmFlags, libKey, menuModKey } = require('./core');
+const { allowed, mavenPath, expandArgs, safeJoin, resolveMods, isLegacy, supported, jvmFlags, libKey, menuModKey, fullModKey } = require('./core');
 const { execFile } = require('child_process');
 const { disableDuplicates } = require('./importer');
 const run = require('util').promisify(execFile);
@@ -110,19 +110,21 @@ async function launch({ root, version, instance, memoryMb, session, slugs, theme
   const gameDir = path.join(root, 'instances', instance || version);
   const modDir = path.join(gameDir, 'mods');
   await fsp.mkdir(modDir, { recursive: true });
-  // Na 26.3 z wlasnym modem pomijamy mody o tych samych funkcjach i klawiszach.
-  if (version === '26.3' && fs.existsSync(path.join(__dirname, '..', 'bundled', 'siurak-mod.jar')))
-    slugs = slugs.filter(s => s !== 'zoomify' && s !== 'freelook');
+  // Wlasny mod RAM Client: pelny (26.x) albo samo menu z edytorem HUD (1.17-1.21.11).
+  const bundled = path.join(__dirname, '..', 'bundled');
+  const fullKey = legacy ? null : fullModKey(version);
+  const fullJar = fullKey && path.join(bundled, `siurak-mod-${fullKey}.jar`);
+  const hasFull = !!fullJar && fs.existsSync(fullJar);
   const menuKey = legacy ? null : menuModKey(version);
-  const menuJar = menuKey && path.join(__dirname, '..', 'bundled', `ram-menu-${menuKey}.jar`);
+  const menuJar = menuKey && path.join(bundled, `ram-menu-${menuKey}.jar`);
   const hasMenu = !!menuJar && fs.existsSync(menuJar);
-  const { files, skipped } = await resolveMods(version === '26.3' || hasMenu ? [...new Set([...slugs, 'fabric-api'])] : slugs, version, getJson, legacy ? 'legacy-fabric' : 'fabric');
+  // Z wlasnym modem pomijamy mody o tych samych funkcjach i klawiszach.
+  if (hasFull) slugs = slugs.filter(s => s !== 'zoomify' && s !== 'freelook');
+  const { files, skipped } = await resolveMods(hasFull || hasMenu ? [...new Set([...slugs, 'fabric-api'])] : slugs, version, getJson, legacy ? 'legacy-fabric' : 'fabric');
   await pool(files, f => download(f.url, safeJoin(modDir, f.name), f.sha1), 6);
   const listFile = path.join(gameDir, 'managed-mods.json');
-  // Wlasny mod RAM Client (dolaczany do instalatora), na razie tylko dla 26.3.
-  const own = path.join(__dirname, '..', 'bundled', 'siurak-mod.jar');
-  if (version === '26.3' && fs.existsSync(own)) {
-    await fsp.writeFile(path.join(modDir, 'siurak-mod.jar'), await fsp.readFile(own));
+  if (hasFull) {
+    await fsp.writeFile(path.join(modDir, 'siurak-mod.jar'), await fsp.readFile(fullJar));
     files.push({ name: 'siurak-mod.jar' });
   }
   if (hasMenu) {
@@ -194,4 +196,12 @@ async function launch({ root, version, instance, memoryMb, session, slugs, theme
   return { installed: files.length, skipped };
 }
 
-module.exports = { launch, listVersions };
+/** Czy instalator ma dla tej wersji wlasny mod (menu w grze). */
+function menuAvailable(version) {
+  if (isLegacy(version)) return false;
+  const bundled = path.join(__dirname, '..', 'bundled');
+  const full = fullModKey(version), menu = menuModKey(version);
+  return !!((full && fs.existsSync(path.join(bundled, `siurak-mod-${full}.jar`))) || (menu && fs.existsSync(path.join(bundled, `ram-menu-${menu}.jar`))));
+}
+
+module.exports = { launch, listVersions, menuAvailable };

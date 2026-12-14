@@ -24,14 +24,20 @@ public final class Siurak implements ClientModInitializer {
 	public void onInitializeClient() {
 		config = Config.load();
 		System.out.println("[RAM Client] zaladowany");
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("siurak", "keys"));
-		KeyMapping menu = key("menu", InputConstants.KEY_RSHIFT, category);
-		KeyMapping zoom = key("zoom", InputConstants.KEY_C, category);
-		KeyMapping look = key("freelook", InputConstants.KEY_LALT, category);
+		KeyMapping menu = null, zoom = null, look = null;
+		try {
+			KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("siurak", "keys"));
+			menu = key("menu", InputConstants.KEY_RSHIFT, category);
+			zoom = key("zoom", InputConstants.KEY_C, category);
+			look = key("freelook", InputConstants.KEY_LALT, category);
+		} catch (Throwable t) {
+			System.err.println("[RAM Client] klawisze: " + t); // prawy Shift nadal dziala przez odczyt wprost
+		}
+		final KeyMapping menuKey = menu, zoomKey = zoom, lookKey = look;
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			zooming = zoom.isDown() && mc.gui.screen() == null;
-			boolean want = look.isDown() && mc.player != null && mc.gui.screen() == null;
+			zooming = zoomKey != null && zoomKey.isDown() && mc.gui.screen() == null;
+			boolean want = lookKey != null && lookKey.isDown() && mc.player != null && mc.gui.screen() == null;
 			if (want && !freelook) {
 				lookYaw = mc.player.getYRot();
 				lookPitch = mc.player.getXRot();
@@ -43,9 +49,13 @@ public final class Siurak implements ClientModInitializer {
 			freelook = want;
 			// Dodatkowo czytamy prawy Shift bezposrednio, gdyby przypisanie klawisza nie zadzialalo.
 			boolean shift = InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+			try {
+				long win = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
+				shift |= win != 0 && org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+			} catch (Throwable ignored) { }
 			boolean open = shift && !shiftWas;
 			shiftWas = shift;
-			while (menu.consumeClick()) open = true;
+			while (menuKey != null && menuKey.consumeClick()) open = true;
 			if (open && mc.player != null) {
 				if (mc.gui.screen() == null) mc.gui.setScreen(new Editor());
 				else if (mc.gui.screen() instanceof Editor) mc.gui.setScreen(null);

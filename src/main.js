@@ -3,7 +3,7 @@ const importer = require('./importer');
 const fs = require('fs');
 const path = require('path');
 const auth = require('./auth');
-const { launch, listVersions } = require('./game');
+const { launch, listVersions, menuAvailable } = require('./game');
 const { ramPlan, isLegacy, supported, checkSkin, offlineSession } = require('./core');
 const config = require('../config.json');
 const modGroups = require('../mods.json');
@@ -47,6 +47,7 @@ handle('offline', async ({ name }) => {
   session = offlineSession(String(name || '').trim());
   return { name: session.name, skin: await auth.skinByName(session.name), offline: true };
 });
+handle('menu', ({ versions }) => Object.fromEntries([].concat(versions || []).map(v => [v, menuAvailable(String(v))])));
 handle('skinByName', ({ name }) => auth.skinByName(name));
 handle('logout', () => { session = null; fs.rmSync(tokenFile(), { force: true }); });
 handle('skin', async ({ dataUrl, slim }) => {

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiComponent;
 
 final class Hud {
 	static boolean broken;
+	private static long started;
 	private static long since = System.nanoTime();
 	private static int frames, fps;
 	private static final EquipmentSlot[] SLOTS = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
@@ -24,6 +25,11 @@ final class Hud {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player == null || mc.options.hideGui || mc.screen instanceof MenuScreen) return;
 			tickFps();
+			if (started == 0) started = System.currentTimeMillis();
+			if (System.currentTimeMillis() - started < 9000) {
+				String hello = "RAM Client aktywny · prawy Shift = edytor HUD";
+				text(ctx, mc, hello, mc.getWindow().getGuiScaledWidth() / 2 - mc.font.width(hello) / 2, 6, 0xFFFFFFFF);
+			}
 			for (Config.El e : Config.ALL) {
 				if (!e.on) continue;
 				if (size(mc, e, false)[1] <= 0) continue;

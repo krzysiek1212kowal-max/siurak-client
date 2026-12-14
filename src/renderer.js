@@ -17,6 +17,7 @@ document.documentElement.dataset.theme = theme;
 const goTab = name => $(`nav [data-tab=${name}]`).click();
 document.querySelectorAll('[data-go]').forEach(b => (b.onclick = () => goTab(b.dataset.go)));
 const DEFAULT_HINT = $('#skinHint').textContent;
+let menuMap = {};
 let loggedIn = false, isOffline = false, slugs = [], cfg;
 let current = { img: view.fallback(), slim: false }; // skin na koncie
 let pending = null;                                  // podglad przed zapisem
@@ -177,7 +178,7 @@ function showMods() {
     const on = slugs.filter(s => !off.has(s)).length;
     $('#sMods').textContent = on;
     $('#count').textContent = `Minecraft ${v} · włączone ${on} z ${slugs.length}`;
-    $('#info').replaceChildren(...[`Minecraft ${v}`, 'Fabric', `${on} modów wybranych`].map(t => {
+    $('#info').replaceChildren(...[`Minecraft ${v}`, 'Fabric', `${on} modów wybranych`, menuMap[v] ? 'Menu w grze: tak (prawy Shift)' : 'Menu w grze: brak dla tej wersji'].map(t => {
       const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = t; return chip;
     }));
   };
@@ -265,6 +266,7 @@ applyTheme(theme);
   for (const v of cfg.versions) select.add(new Option(v, v));
   const saved = localStorage.getItem('version');
   select.value = cfg.versions.includes(saved) ? saved : cfg.version;
+  try { menuMap = await call('menu', { versions: cfg.versions }); } catch {}
   initProfiles(select.value);
   select.onchange = () => { const p = activeProfile(); if (p) { p.version = select.value; saveProfiles(); renderProfiles(); updateBadge(); } showMods(); };
   $('#sVer').textContent = cfg.versions.length;

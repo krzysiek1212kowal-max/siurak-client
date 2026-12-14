@@ -73,3 +73,13 @@ test('menu RAM Client: zakresy wersji', () => {
   assert.equal(menuModKey('1.16.5'), null);
   assert.equal(menuModKey('26.3'), null);
 });
+
+test('pelny mod 26.x: klucze wersji', () => {
+  const { fullModKey } = require('../src/core');
+  assert.equal(fullModKey('26.1'), '26.1.2');
+  assert.equal(fullModKey('26.1.1'), '26.1.2');
+  assert.equal(fullModKey('26.3'), '26.3');
+  assert.equal(fullModKey('26.4.1'), '26.4');
+  assert.equal(fullModKey('26.9'), null);
+  assert.equal(fullModKey('1.21.4'), null);
+});

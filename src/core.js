@@ -101,6 +101,11 @@ const MENU_RANGES = [
   ['1.20.1', [1, 20], [1, 20, 5]], ['1.21.1', [1, 20, 5], [1, 21, 2]], ['1.21.4', [1, 21, 2], [1, 21, 6]],
   ['1.21.8', [1, 21, 6], [1, 21, 9]], ['1.21.11', [1, 21, 9], [1, 22]],
 ];
+// Pelny mod RAM Client (26.x): jeden plik na kazda wersje, zbudowany osobno.
+function fullModKey(version) {
+  const m = /^26\.(\d+)(?:\.\d+)?$/.exec(version);
+  return m ? { 1: '26.1.2', 2: '26.2', 3: '26.3', 4: '26.4' }[+m[1]] || null : null;
+}
 function menuModKey(version) {
   const m = /^1\.(\d+)(?:\.(\d+))?$/.exec(version);
   if (!m) return null; // snapshoty, 26.x i stare wersje: bez tego menu
@@ -136,4 +141,4 @@ function ramPlan(totalMb) {
   return { totalMb, maxMb: max, recommendedMb: rec };
 }
 
-module.exports = { menuModKey, ramPlan, offlineSession, checkSkin, isLegacy, supported, jvmFlags, libKey, allowed, mavenPath, expandArgs, safeJoin, resolveMods };
+module.exports = { fullModKey, menuModKey, ramPlan, offlineSession, checkSkin, isLegacy, supported, jvmFlags, libKey, allowed, mavenPath, expandArgs, safeJoin, resolveMods };

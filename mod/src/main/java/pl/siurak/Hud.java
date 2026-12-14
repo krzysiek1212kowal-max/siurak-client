@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 
 final class Hud {
 	private static final int WHITE = 0xFFFFFFFF, BG = 0xB0070708;
+	private static long started;
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	/** Elementy HUD, ktore mozna przesuwac i skalowac w edytorze. */
@@ -34,6 +35,11 @@ final class Hud {
 
 	static void draw(Minecraft mc, GuiGraphicsExtractor g) {
 		if (mc.player == null || mc.level == null || mc.gui.screen() instanceof Editor) return;
+		if (started == 0) started = System.currentTimeMillis();
+		if (System.currentTimeMillis() - started < 9000) {
+			String hello = "RAM Client aktywny · prawy Shift = edytor HUD";
+			g.centeredText(mc.font, hello, g.guiWidth() / 2, 6, 0xFFFFFFFF);
+		}
 		for (El e : El.values()) {
 			if (!enabled(e)) continue;
 			int[] size = size(mc, e, false);
