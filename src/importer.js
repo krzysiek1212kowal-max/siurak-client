@@ -66,6 +66,7 @@ function roots({ appData, home, local }) {
   return [
     ['Minecraft', [path.join(appData, '.minecraft')], 0],
     ['Feather', [path.join(appData, '.feather'), path.join(appData, 'feather'), path.join(local, 'feather-client'), path.join(appData, '.feather', 'instances')], 2],
+    ['Fire Client', [path.join(appData, '.fireclient'), path.join(appData, 'fireclient'), path.join(appData, 'FireClient'), path.join(appData, 'Fire Client'), path.join(appData, '.fire-client'), path.join(local, 'fireclient'), path.join(local, 'FireClient'), path.join(local, 'Fire Client'), path.join(local, 'Programs', 'Fire Client'), path.join(home, '.fireclient'), path.join(home, 'FireClient')], 3],
     ['Badlion', [path.join(appData, '.minecraft', 'BLClient'), path.join(appData, 'Badlion Client'), path.join(local, 'Badlion Client')], 2],
     ['Lunar', [path.join(home, '.lunarclient', 'profiles'), path.join(home, '.lunarclient', 'offline'), path.join(home, '.lunarclient', 'settings', 'game')], 3],
     ['LabyMod', [path.join(appData, '.minecraft', 'labymod-neo'), path.join(appData, '.minecraft', 'LabyMod')], 2],
@@ -106,6 +107,18 @@ async function findSources({ appData, home, local = path.join(home, 'AppData', '
       for (const dir of found) {
         const rel = path.relative(base, dir).split(path.sep).filter(x => x && !/^\.?minecraft$/i.test(x)).join(' / ');
         result.push({ label: rel && depth ? `${label}: ${rel}` : label, dir });
+      }
+    }
+  }
+  // Rezerwa: kazdy folder z "fire" w nazwie w AppData, Local i katalogu domowym.
+  for (const root of [appData, local, home]) {
+    for (const name of await dirs(root)) {
+      if (!/fire/i.test(name) || /firefox|firewall|fireworks/i.test(name)) continue;
+      const found = [];
+      await scan(path.join(root, name), 3, found, seen);
+      for (const dir of found) {
+        const rel = path.relative(path.join(root, name), dir).split(path.sep).filter(x => x && !/^\.?minecraft$/i.test(x)).join(' / ');
+        result.push({ label: rel ? `Fire Client: ${rel}` : 'Fire Client', dir });
       }
     }
   }

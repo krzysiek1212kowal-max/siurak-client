@@ -26,8 +26,11 @@ test('wersje i flagi Javy', () => {
   const { supported, jvmFlags, libKey } = require('../src/core');
   for (const v of ['1.8.9', '1.12.2', '1.17.1', '1.18', '1.21.11', '26.3']) assert.ok(supported(v), v);
   for (const v of ['1.7.10', '1.16.5', '1.17', '26.4-pre-1']) assert.ok(!supported(v), v);
-  assert.deepEqual(jvmFlags(8), ['-XX:+UseG1GC']);
-  assert.equal(jvmFlags(25).length, 2);
+  assert.ok(jvmFlags(8).includes('-XX:+UseG1GC'));
+  assert.ok(!jvmFlags(8).some(x => x.includes('G1PeriodicGCInterval') || x.includes('CompactObjectHeaders')));
+  assert.ok(jvmFlags(21).some(x => x.includes('G1PeriodicGCInterval')));
+  assert.ok(!jvmFlags(21).includes('-XX:+UseZGC'));
+  assert.ok(jvmFlags(25).includes('-XX:+UseCompactObjectHeaders'));
   assert.equal(libKey('a:b:1'), libKey('a:b:2'));
 });
 
@@ -51,7 +54,22 @@ test('sesja offline', () => {
 
 test('plan RAM', () => {
   const { ramPlan } = require('../src/core');
-  assert.deepEqual(ramPlan(16384), { totalMb: 16384, maxMb: 14336, recommendedMb: 8192 });
+  assert.deepEqual(ramPlan(16384), { totalMb: 16384, maxMb: 14336, recommendedMb: 4096 });
   assert.equal(ramPlan(4096).maxMb, 2048);
   assert.equal(ramPlan(65536).maxMb, 32768);
+});
+
+test('menu RAM Client: zakresy wersji', () => {
+  const { menuModKey } = require('../src/core');
+  assert.equal(menuModKey('1.17.1'), '1.17.1');
+  assert.equal(menuModKey('1.19.2'), '1.19.2');
+  assert.equal(menuModKey('1.19.3'), '1.19.4');
+  assert.equal(menuModKey('1.20.4'), '1.20.1');
+  assert.equal(menuModKey('1.20.6'), '1.21.1');
+  assert.equal(menuModKey('1.21'), '1.21.1');
+  assert.equal(menuModKey('1.21.5'), '1.21.4');
+  assert.equal(menuModKey('1.21.10'), '1.21.11');
+  assert.equal(menuModKey('1.8.9'), null);
+  assert.equal(menuModKey('1.16.5'), null);
+  assert.equal(menuModKey('26.3'), null);
 });

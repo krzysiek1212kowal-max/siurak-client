@@ -1,9 +1,9 @@
 {
-  "name": "stack-client",
-  "productName": "Stack Client",
+  "name": "ram-client",
+  "productName": "RAM Client",
   "version": "0.1.0",
   "description": "Launcher Minecraft Java (Fabric)",
-  "author": "stack",
+  "author": "ram",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -14,7 +14,7 @@
     "electron-builder": "^26.0.0"
   },
   "build": {
-    "appId": "pl.stackclient.client",
+    "appId": "pl.ramclient.client",
     "files": [
       "src/**/*",
       "config.json",
@@ -23,15 +23,18 @@
       "bundled/**/*"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Stack Client",
-      "runAfterFinish": true
+      "shortcutName": "RAM Client",
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     }
   }
 }

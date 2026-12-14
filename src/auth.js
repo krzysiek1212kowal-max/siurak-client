@@ -67,6 +67,30 @@ async function skinImage(skin) {
   return { url: 'data:image/png;base64,' + data, slim: skin.variant === 'SLIM' };
 }
 
+const skinCache = new Map();
+// Skin dowolnego gracza premium po nicku (publiczne API Mojang).
+async function skinByName(name) {
+  name = String(name || '').trim();
+  if (!/^\w{3,16}$/.test(name)) return null;
+  const key = name.toLowerCase();
+  if (skinCache.has(key)) return skinCache.get(key);
+  let out = null;
+  try {
+    const r = await fetch('https://api.mojang.com/users/profiles/minecraft/' + encodeURIComponent(name));
+    if (r.ok) {
+      const { id } = await r.json();
+      const p = await fetch('https://sessionserver.mojang.com/session/minecraft/profile/' + id);
+      if (p.ok) {
+        const prop = (await p.json()).properties?.find(x => x.name === 'textures');
+        const skin = prop && JSON.parse(Buffer.from(prop.value, 'base64').toString()).textures?.SKIN;
+        if (skin) out = await skinImage({ url: skin.url, variant: skin.metadata?.model === 'slim' ? 'SLIM' : 'CLASSIC' });
+      }
+    } else if (r.status !== 204 && r.status !== 404) return null; // blad chwilowy: bez cache
+  } catch { return null; }
+  skinCache.set(key, out);
+  return out;
+}
+
 async function uploadSkin(accessToken, png, slim) {
   const form = new FormData();
   form.append('variant', slim ? 'slim' : 'classic');
@@ -77,4 +101,4 @@ async function uploadSkin(accessToken, png, slim) {
   if (!res.ok) throw new Error('Nie udało się zmienić skina (błąd ' + res.status + '). Zaloguj się ponownie i spróbuj jeszcze raz.');
 }
 
-module.exports = { deviceLogin, refresh, minecraftSession, skinImage, uploadSkin };
+module.exports = { deviceLogin, refresh, minecraftSession, skinImage, skinByName, uploadSkin };

@@ -98,7 +98,7 @@ public final class Screens {
 			// Naglowek ze skosnym pasem.
 			for (int i = 0; i < 28; i++) g.fill(left, y + i, left + 104 - i / 2, y + i + 1, Theme.dark());
 			g.fill(left, y + 28, left + w, y + 29, Theme.accent());
-			g.text(font, "STACK CLIENT", left + 10, y + 10, WHITE, true);
+			g.text(font, "RAM CLIENT", left + 10, y + 10, WHITE, true);
 			g.text(font, title.getString(), left + 112, y + 10, GREY, true);
 			background(g, y);
 			if (t >= 1F) {

@@ -23,7 +23,7 @@ public final class Siurak implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		config = Config.load();
-		System.out.println("[Stack Client] zaladowany");
+		System.out.println("[RAM Client] zaladowany");
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("siurak", "keys"));
 		KeyMapping menu = key("menu", InputConstants.KEY_RSHIFT, category);
 		KeyMapping zoom = key("zoom", InputConstants.KEY_C, category);

@@ -25,7 +25,7 @@ final class TabList {
 
 		g.fill(left, top, left + width, top + height, PANEL);
 		g.fill(left, top + 18, left + width, top + 19, Theme.accent());
-		g.text(mc.font, "STACK CLIENT", left + 6, top + 5, Theme.accent(), true);
+		g.text(mc.font, "RAM CLIENT", left + 6, top + 5, Theme.accent(), true);
 		String count = "Graczy: " + players.size();
 		g.text(mc.font, count, left + width - 6 - mc.font.width(count), top + 5, GREY, true);
 

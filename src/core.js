@@ -85,9 +85,29 @@ function supported(id) {
 }
 
 function jvmFlags(javaMajor) {
-  const f = [javaMajor >= 21 ? '-XX:+UseZGC' : '-XX:+UseG1GC'];
+  // G1 zamiast ZGC: mniejszy narzut pamieci. Wolne miejsce w stercie wraca do systemu,
+  // a krotkie przerwy GC (cel 40 ms) trzymaja plynnosc na tym samym poziomie.
+  const f = ['-XX:+UseG1GC', '-XX:MaxGCPauseMillis=40', '-XX:MinHeapFreeRatio=10', '-XX:MaxHeapFreeRatio=30',
+    '-XX:+UseStringDeduplication', '-XX:+DisableExplicitGC'];
+  if (javaMajor >= 12) f.push('-XX:G1PeriodicGCInterval=60000'); // nieznana opcja zatrzymalaby Jave 8
   if (javaMajor >= 25) f.push('-XX:+UseCompactObjectHeaders');
   return f;
+}
+
+// Menu RAM Client (prawy Shift) dla starszych wersji: kazdy plik jest zbudowany dla jednej wersji
+// i dziala tylko w swoim zakresie (poza nim Fabric by go odrzucil, wiec go nie dodajemy).
+const MENU_RANGES = [
+  ['1.17.1', [1, 17], [1, 18]], ['1.18.2', [1, 18], [1, 19]], ['1.19.2', [1, 19], [1, 19, 3]], ['1.19.4', [1, 19, 3], [1, 20]],
+  ['1.20.1', [1, 20], [1, 20, 5]], ['1.21.1', [1, 20, 5], [1, 21, 2]], ['1.21.4', [1, 21, 2], [1, 21, 6]],
+  ['1.21.8', [1, 21, 6], [1, 21, 9]], ['1.21.11', [1, 21, 9], [1, 22]],
+];
+function menuModKey(version) {
+  const m = /^1\.(\d+)(?:\.(\d+))?$/.exec(version);
+  if (!m) return null; // snapshoty, 26.x i stare wersje: bez tego menu
+  const v = [1, +m[1], +(m[2] || 0)];
+  const cmp = (a, b) => { for (let i = 0; i < 3; i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+  const hit = MENU_RANGES.find(([, from, to]) => cmp(v, from) >= 0 && cmp(v, to) < 0);
+  return hit ? hit[0] : null;
 }
 
 // Biblioteki Fabrica maja pierwszenstwo przed ta sama biblioteka z gry.
@@ -112,8 +132,8 @@ function offlineSession(name) {
 // Limity pamieci gry (MB) zalezne od RAM komputera: zostaje min. 2 GB dla systemu.
 function ramPlan(totalMb) {
   const max = Math.max(2048, Math.min(32768, Math.floor((totalMb - 2048) / 512) * 512));
-  const rec = Math.min(max, Math.max(2048, Math.min(8192, Math.round(totalMb / 2 / 512) * 512)));
+  const rec = Math.min(max, Math.max(2048, Math.min(4096, Math.round(totalMb / 4 / 512) * 512)));
   return { totalMb, maxMb: max, recommendedMb: rec };
 }
 
-module.exports = { ramPlan, offlineSession, checkSkin, isLegacy, supported, jvmFlags, libKey, allowed, mavenPath, expandArgs, safeJoin, resolveMods };
+module.exports = { menuModKey, ramPlan, offlineSession, checkSkin, isLegacy, supported, jvmFlags, libKey, allowed, mavenPath, expandArgs, safeJoin, resolveMods };

@@ -17,7 +17,7 @@ document.documentElement.dataset.theme = theme;
 const goTab = name => $(`nav [data-tab=${name}]`).click();
 document.querySelectorAll('[data-go]').forEach(b => (b.onclick = () => goTab(b.dataset.go)));
 const DEFAULT_HINT = $('#skinHint').textContent;
-let loggedIn = false, slugs = [], cfg;
+let loggedIn = false, isOffline = false, slugs = [], cfg;
 let current = { img: view.fallback(), slim: false }; // skin na koncie
 let pending = null;                                  // podglad przed zapisem
 
@@ -45,7 +45,7 @@ function drawSkin() {
   view.show(s.img, s.slim);
   $('#slim').checked = s.slim;
   $('#apply').hidden = $('#cancel').hidden = !pending;
-  $('#apply').disabled = !loggedIn;
+  $('#apply').disabled = !loggedIn || isOffline;
   const g = $('#face').getContext('2d');
   g.clearRect(0, 0, 8, 8);
   g.drawImage(current.img, 8, 8, 8, 8, 0, 0, 8, 8);
@@ -53,6 +53,7 @@ function drawSkin() {
 
 async function account(user) {
   loggedIn = !!user;
+  isOffline = !!user?.offline;
   $('#who').textContent = user ? user.name : 'Niezalogowany';
   $('#nametag').textContent = user ? user.name : 'Niezalogowany';
   $('#login').textContent = user ? 'Wyloguj' : 'Zaloguj się';
@@ -64,6 +65,7 @@ async function account(user) {
     : { img: view.fallback(), slim: false };
   if (user) status('Gotowe do gry.');
   drawSkin();
+  if (!user && $('#nick').value.trim()) nickPreview();
 }
 
 async function preview(file) {
@@ -132,6 +134,22 @@ $('#offline').onclick = async () => {
   } catch (e) { status(e.message); }
 };
 $('#nick').value = localStorage.getItem('nick') || '';
+
+// Skin na srodku = skin gracza o wpisanym nicku (jesli to konto premium).
+let nickTimer, nickSeq = 0;
+async function nickPreview() {
+  if (loggedIn) return;
+  const name = $('#nick').value.trim(), seq = ++nickSeq;
+  $('#nametag').textContent = name || 'Niezalogowany';
+  let skin = null;
+  try { skin = name ? await call('skinByName', { name }) : null; } catch {}
+  if (seq !== nickSeq || loggedIn) return;
+  current = skin ? { img: await loadImage(skin.url), slim: skin.slim } : { img: view.fallback(), slim: false };
+  if (!pending) hint(name && !skin ? 'Nie znaleziono skina premium dla tego nicku.' : DEFAULT_HINT);
+  drawSkin();
+}
+$('#nick').oninput = () => { clearTimeout(nickTimer); nickTimer = setTimeout(nickPreview, 600); };
+if ($('#nick').value) nickPreview();
 
 $('#play').onclick = async () => {
   $('#play').disabled = true;
@@ -268,3 +286,4 @@ applyTheme(theme);
   show();
   try { const user = await call('restore'); if (user) await account(user); } catch (e) { status(e.message); }
 })();
+

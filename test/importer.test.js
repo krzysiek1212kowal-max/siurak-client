@@ -51,11 +51,15 @@ test('wykrywanie zrodel', async () => {
   fs.mkdirSync(path.join(appData, 'PrismLauncher', 'instances', 'PvP', '.minecraft', 'mods'), { recursive: true });
   fs.mkdirSync(path.join(root, 'curseforge', 'minecraft', 'Instances', 'Pack', 'mods'), { recursive: true });
   fs.mkdirSync(path.join(root, '.lunarclient', 'profiles', 'lunar', '1.8', 'resourcepacks'), { recursive: true });
+  fs.mkdirSync(path.join(appData, '.fireclient', 'minecraft', 'mods'), { recursive: true });
+  fs.mkdirSync(path.join(appData, 'Fire Client Beta', 'profiles', 'one', 'resourcepacks'), { recursive: true });
   const found = (await findSources({ appData, home, local: path.join(root, 'AppData', 'Local') })).map(s => s.label);
   assert.ok(found.includes('Minecraft'));
   assert.ok(found.includes('Prism: PvP'));
   assert.ok(found.includes('CurseForge: Pack'));
   assert.ok(found.some(l => l.startsWith('Lunar')));
+  assert.ok(found.includes('Fire Client'), found.join('|'));
+  assert.ok(found.some(l => l.startsWith('Fire Client: ')), found.join('|'));
   assert.equal(new Set(found).size, found.length);
   fs.rmSync(root, { recursive: true, force: true });
 });

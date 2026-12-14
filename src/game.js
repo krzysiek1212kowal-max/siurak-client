@@ -4,7 +4,7 @@ const fsp = fs.promises;
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
-const { allowed, mavenPath, expandArgs, safeJoin, resolveMods, isLegacy, supported, jvmFlags, libKey } = require('./core');
+const { allowed, mavenPath, expandArgs, safeJoin, resolveMods, isLegacy, supported, jvmFlags, libKey, menuModKey } = require('./core');
 const { execFile } = require('child_process');
 const { disableDuplicates } = require('./importer');
 const run = require('util').promisify(execFile);
@@ -12,7 +12,7 @@ const run = require('util').promisify(execFile);
 const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const listVersions = async () => (await getJson(MANIFEST)).versions.filter(v => v.type === 'release' && supported(v.id)).map(v => v.id);
 
-const UA = { 'User-Agent': 'stack-client/0.1.0' };
+const UA = { 'User-Agent': 'ram-client/0.1.0' };
 
 async function get(url) {
   const res = await fetch(url, { headers: UA });
@@ -113,14 +113,21 @@ async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
   // Na 26.3 z wlasnym modem pomijamy mody o tych samych funkcjach i klawiszach.
   if (version === '26.3' && fs.existsSync(path.join(__dirname, '..', 'bundled', 'siurak-mod.jar')))
     slugs = slugs.filter(s => s !== 'zoomify' && s !== 'freelook');
-  const { files, skipped } = await resolveMods(version === '26.3' ? [...new Set([...slugs, 'fabric-api'])] : slugs, version, getJson, legacy ? 'legacy-fabric' : 'fabric');
+  const menuKey = legacy ? null : menuModKey(version);
+  const menuJar = menuKey && path.join(__dirname, '..', 'bundled', `ram-menu-${menuKey}.jar`);
+  const hasMenu = !!menuJar && fs.existsSync(menuJar);
+  const { files, skipped } = await resolveMods(version === '26.3' || hasMenu ? [...new Set([...slugs, 'fabric-api'])] : slugs, version, getJson, legacy ? 'legacy-fabric' : 'fabric');
   await pool(files, f => download(f.url, safeJoin(modDir, f.name), f.sha1), 6);
   const listFile = path.join(gameDir, 'managed-mods.json');
-  // Wlasny mod Stack Client (dolaczany do instalatora), na razie tylko dla 26.3.
+  // Wlasny mod RAM Client (dolaczany do instalatora), na razie tylko dla 26.3.
   const own = path.join(__dirname, '..', 'bundled', 'siurak-mod.jar');
   if (version === '26.3' && fs.existsSync(own)) {
     await fsp.writeFile(path.join(modDir, 'siurak-mod.jar'), await fsp.readFile(own));
     files.push({ name: 'siurak-mod.jar' });
+  }
+  if (hasMenu) {
+    await fsp.writeFile(path.join(modDir, 'ram-menu.jar'), await fsp.readFile(menuJar));
+    files.push({ name: 'ram-menu.jar' });
   }
   const previous = await fsp.readFile(listFile, 'utf8').then(JSON.parse, () => []);
   const names = files.map(f => f.name);
@@ -135,7 +142,7 @@ async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
     game_directory: gameDir, assets_root: assets, assets_index_name: meta.assetIndex.id,
     natives_directory: nativesDir,
     user_properties: '{}', auth_session: session.accessToken, game_assets: path.join(assets, 'virtual', 'legacy'), library_directory: libDir, classpath_separator: ';',
-    launcher_name: 'stackclient', launcher_version: '0.1.0', classpath: classpath.join(';'),
+    launcher_name: 'ramclient', launcher_version: '0.1.0', classpath: classpath.join(';'),
   };
   // Oficjalna konfiguracja log4j (zabezpiecza stare wersje przed Log4Shell).
   const logCfg = meta.logging?.client;
@@ -150,7 +157,7 @@ async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
   const gameArgs = meta.arguments ? expandArgs(meta.arguments.game, vars)
     : expandArgs(meta.minecraftArguments.split(' '), vars);
   const args = [
-    `-Xms1024M`, `-Xmx${memoryMb}M`, ...jvmFlags(meta.javaVersion.majorVersion), ...logArgs,
+    `-Xms${Math.min(512, memoryMb)}M`, `-Xmx${memoryMb}M`, ...jvmFlags(meta.javaVersion.majorVersion), ...logArgs,
     ...jvmArgs,
     ...expandArgs(fabric.arguments?.jvm, vars),
     fabric.mainClass,
@@ -170,6 +177,13 @@ async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
   log('Uruchamianie…');
   const child = spawn(java, args, { cwd: gameDir, detached: true, stdio: 'ignore' });
   await new Promise((ok, fail) => { child.once('spawn', ok); child.once('error', fail); });
+  // Jesli gra padnie w pierwszych sekundach, launcher zostaje i pokazuje blad (inaczej zamknalby sie razem z nia).
+  const early = await new Promise(ok => {
+    const t = setTimeout(() => ok(null), 8000);
+    child.once('exit', code => { clearTimeout(t); ok(code); });
+  });
+  if (early !== null && early !== 0)
+    throw new Error(`Gra zamknęła się zaraz po starcie (kod ${early}). Log: ${path.join(gameDir, 'logs', 'latest.log')}`);
   child.unref();
   return { installed: files.length, skipped };
 }

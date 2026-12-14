@@ -43,10 +43,11 @@ handle('login', async () => {
     shell.openExternal('https://www.microsoft.com/link');
   }));
 });
-handle('offline', ({ name }) => {
+handle('offline', async ({ name }) => {
   session = offlineSession(String(name || '').trim());
-  return { name: session.name, skin: null, offline: true };
+  return { name: session.name, skin: await auth.skinByName(session.name), offline: true };
 });
+handle('skinByName', ({ name }) => auth.skinByName(name));
 handle('logout', () => { session = null; fs.rmSync(tokenFile(), { force: true }); });
 handle('skin', async ({ dataUrl, slim }) => {
   if (!session || session.offline) throw new Error('Skin można zmienić tylko po zalogowaniu na konto.');
@@ -73,7 +74,7 @@ handle('import', async ({ id, version, what }) => {
   if (busy) throw new Error('Poczekaj na koniec instalacji.');
   busy = true;
   try {
-    const target = path.join(app.getPath('appData'), '.stackclient', 'instances', version);
+    const target = path.join(app.getPath('appData'), '.ramclient', 'instances', version);
     return await importer.importFrom(source.dir, target, version, [].concat(what));
   } finally { busy = false; }
 });
@@ -84,8 +85,8 @@ handle('play', async ({ slugs, memoryMb, version, theme }) => {
   busy = true;
   try {
     const known = new Set(Object.values(isLegacy(version) ? legacyGroups : modGroups).flat());
-    return await launch({
-      root: path.join(app.getPath('appData'), '.stackclient'),
+    const result = await launch({
+      root: path.join(app.getPath('appData'), '.ramclient'),
       version,
       memoryMb: Math.min(ramPlan(Math.floor(require('os').totalmem() / 1048576)).maxMb, Math.max(1024, Number(memoryMb) || config.memoryMb)),
       slugs: slugs.filter(s => known.has(s)),
@@ -93,15 +94,25 @@ handle('play', async ({ slugs, memoryMb, version, theme }) => {
       theme: ['red', 'green', 'purple', 'grey', 'babyblue'].includes(theme) ? theme : 'red',
       log: m => send('status', m),
     });
+    // Launcher nie jest potrzebny podczas gry: zamkniecie zwalnia jego pamiec.
+    setTimeout(() => app.exit(0), 1500);
+    return result;
   } finally { busy = false; }
 });
 
+// Mniej pamieci launchera: jeden proces renderera, ograniczona sterta JS, bez zbednych funkcji Chromium.
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=128');
+app.commandLine.appendSwitch('renderer-process-limit', '1');
+app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,CalculateNativeWinOcclusion,MediaRouter,Translate');
+app.commandLine.appendSwitch('disable-background-networking');
+
 app.whenReady().then(() => {
   win = new BrowserWindow({
+    icon: path.join(__dirname, 'icon.png'),
     width: 980, height: 640, minWidth: 820, minHeight: 560,
-    backgroundColor: '#0b0b0d', title: 'Stack Client', autoHideMenuBar: true,
+    backgroundColor: '#0b0b0d', title: 'RAM Client', autoHideMenuBar: true,
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#0a0a0c', symbolColor: '#ffffff', height: 54 },
-    webPreferences: { preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), spellcheck: false, backgroundThrottling: true },
   });
   win.loadFile(path.join(__dirname, 'index.html'));
 });
