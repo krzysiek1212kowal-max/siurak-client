@@ -94,8 +94,6 @@ handle('play', async ({ slugs, memoryMb, version, theme }) => {
       theme: ['red', 'green', 'purple', 'grey', 'babyblue'].includes(theme) ? theme : 'red',
       log: m => send('status', m),
     });
-    // Launcher nie jest potrzebny podczas gry: zamkniecie zwalnia jego pamiec.
-    setTimeout(() => app.exit(0), 1500);
     return result;
   } finally { busy = false; }
 });

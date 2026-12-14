@@ -175,15 +175,21 @@ async function launch({ root, version, memoryMb, session, slugs, theme, log }) {
   } catch {}
 
   log('Uruchamianie…');
-  const child = spawn(java, args, { cwd: gameDir, detached: true, stdio: 'ignore' });
+  // Wyjscie gry (bledy Javy, awarie modow) trafia do pliku, zeby dalo sie sprawdzic, czemu sie nie uruchomila.
+  const outFile = path.join(gameDir, 'ram-client-output.log');
+  const fd = fs.openSync(outFile, 'w');
+  const child = spawn(java, args, { cwd: gameDir, detached: true, stdio: ['ignore', fd, fd] });
   await new Promise((ok, fail) => { child.once('spawn', ok); child.once('error', fail); });
   // Jesli gra padnie w pierwszych sekundach, launcher zostaje i pokazuje blad (inaczej zamknalby sie razem z nia).
   const early = await new Promise(ok => {
     const t = setTimeout(() => ok(null), 8000);
     child.once('exit', code => { clearTimeout(t); ok(code); });
   });
-  if (early !== null && early !== 0)
-    throw new Error(`Gra zamknęła się zaraz po starcie (kod ${early}). Log: ${path.join(gameDir, 'logs', 'latest.log')}`);
+  try { fs.closeSync(fd); } catch {}
+  if (early !== null && early !== 0) {
+    const tail = (await fsp.readFile(outFile, 'utf8').catch(() => '')).trim().split(/\r?\n/).slice(-12).join('\n');
+    throw new Error(`Gra zamknęła się zaraz po starcie (kod ${early}).\n${tail}\nPełne logi: ${outFile}`);
+  }
   child.unref();
   return { installed: files.length, skipped };
 }
